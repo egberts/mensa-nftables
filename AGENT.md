@@ -610,7 +610,7 @@ Do not use directory nesting to determine parsing context.
 
 ### 11.4 Preserve Activation Semantics
 
-Never load `.disabled` files as active policy.
+Never load `.disabled` files as active policy. (`.disabled` convention: a policy file renamed to end in `.disabled` is copied if its branch is selected but never matched by any active include; `.disable*` artifacts likewise; current repo also uses `.disable`; prefer `.disabled` over deleting.)
 
 Adding or removing a matching policy file must have the expected effect on the resulting ruleset.
 

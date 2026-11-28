@@ -4,7 +4,7 @@
 # Family:   ip6
 # Type:     filter
 # Hook:     prerouting
-# Priority: -160 (mangle(-150) - 10)
+# Priority: -160
 # Policy:   accept
 # Table:    *
 # Chain:    ip6_filter_prerouting

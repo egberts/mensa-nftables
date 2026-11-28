@@ -4,7 +4,7 @@
 # Family:   ip
 # Type:     filter
 # Hook:     prerouting
-# Priority: -210 ((-200) - 10)
+# Priority: -210
 # Policy:   accept
 # Table:    *
 # Chain:    ip_filter_prerouting

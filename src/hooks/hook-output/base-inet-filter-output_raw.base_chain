@@ -4,8 +4,8 @@
 # Family:   inet
 # Type:     filter
 # Hook:     output
-# Priority: +289 ((+300)-11)
-# Policy:   DROP
+# Priority: 289
+# Policy:   accept
 # Table:    inet_filter
 # Chain:    inet_filter_output_raw
 # Called by: types/filter-inet.table

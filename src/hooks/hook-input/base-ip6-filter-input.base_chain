@@ -6,8 +6,8 @@
 # Chain:    ip6_filter_input
 # Type:     filter
 # Hook:     input
-# Priority: -10 (filter(0) - 10)
-# Policy:   DROP
+# Priority: -10
+# Policy:   drop
 # Called by: types/filter-ip6.table
 # Description:
 #
@@ -18,6 +18,7 @@
     # Pre-declare table before map/vmap
     chain ip6_filter_input {
         type filter hook input priority -10; policy drop;
+
         counter comment "inbound ip6/filter/input"
     }
 
@@ -27,9 +28,9 @@
     # Declare an interface-to-chain dispatcher for input hook, ip6 family, filter chain-type. (will touch ip6_filter_input)
     include "bindings/devices/devices-ip6-filter-input*.table_block"
 
-
     chain ip6_filter_input {
         counter comment "inbound ip6/filter/input"
         # TODO Add 'limit 5/s' here
         log prefix "DROP ip6/filter/input unknown ZONE: " drop
     }
+

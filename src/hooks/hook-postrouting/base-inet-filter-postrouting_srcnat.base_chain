@@ -4,7 +4,7 @@
 # Family:   inet
 # Type:     filter
 # Hook:     postrouting
-# Priority: +89 (srcnat(100) - 11)
+# Priority: 89
 # Policy:   accept
 # Table:    *
 # Chain:    inet_filter_postrouting_srcnat

@@ -1,3 +1,0 @@
-filter
-nat
-route

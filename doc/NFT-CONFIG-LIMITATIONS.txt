@@ -1,0 +1,22 @@
+
+- Forbidden DEVICE name
+    - br-<docker-id>
+    - DEVICE (used for templating)
+
+- Forbidden ZONE name
+    - ZONE (used for templating)
+
+- Must remove all 127.0.0.x rules from LOOPBACK devices (nft-config.sh does this)
+
+- Skip all "carrier DOWN" interfaces, except for 'docker0' and any 'virbr99' interfaces
+
+- vnet99 is a TAP interface that sits on top of 'virbr99', this calls for a new design of devices/DEVICE/devices/DEVICE/
+  - vnet99 is a TAP interface between a specific Libvirt-managed VM and its 'virbr99' bridge (absolutely can do filtering)
+  - For now, device-on-device should be ignored (presence of a 'master' in 'ip link show <device-name>)', output 'SKIPPED vnet99'.
+
+- docker0 is a stable device name, br-XXXXXXXX (XXXXXXXX is the Docker instance ID) is not a stable network device name.
+  - Only need DOCKER device setting for the 'docker0' interface.
+
+
+- Only after all criteria of interface selection, User ultimately decides whether to skip an interface or not.
+

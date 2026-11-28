@@ -1,0 +1,122 @@
+# =============================================================================
+# .gitignore — mensa-nftables
+#
+# Filesystem-driven nftables firewall framework.
+# Policy files (.rule / .chain / .nft / .disabled) are NEVER ignored:
+# file presence/extension controls policy activation (see AGENT.md §3.3).
+# build/ output is NOT ignored: generated nftables layouts are tracked in git.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Editor temporary files
+# ---------------------------------------------------------------------------
+build/*
+
+# Vim swap / backup files
+*.swp
+*.swo
+*.swn
+*.swm
+.*.swp
+.*.swo
+.*.swn
+*.sw[a-p]
+*~
+.netrwhist
+Session.vim
+Sessionx.vim
+
+# Emacs autosave / lock files
+\#*\#
+.\#*
+*~
+
+# General backup / patch artifacts
+*.bak
+*.orig
+*.rej
+*.tmp
+*.temp
+*.save
+
+# VS Code (local user junk; shared .vscode/ settings stay trackable)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# ---------------------------------------------------------------------------
+# PyCharm / JetBrains IDEs
+#
+# Shared project configuration under .idea/ stays trackable; only known
+# temporary / local / per-machine files are ignored. (An inner
+# .idea/.gitignore also exists; these root rules complement it.)
+# ---------------------------------------------------------------------------
+
+# User-specific local state
+.idea/workspace.xml
+.idea/**/workspace.xml
+.idea/tasks.xml
+.idea/**/tasks.xml
+.idea/usage.statistics.xml
+.idea/**/usage.statistics.xml
+.idea/shelf/
+.idea/**/shelf/
+.idea/localHistory/
+.idea/**/localHistory/
+.idea/caches/
+.idea/**/caches/
+.idea/diagnostic/
+.idea/**/diagnostic/
+.idea/httpRequests/
+.idea/**/httpRequests/
+.idea/restClient/
+.idea/**/restClient/
+
+# Scratch / transient PyCharm files
+*.iws
+.idea/*.iws
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+
+# Bytecode / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments (incl. .venv-debug/)
+.venv*/
+venv/
+ENV/
+env/
+
+# Test / lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Packaging artifacts (NOTE: 'build/' above is intentionally NOT ignored;
+# this project's Makefile builds nftables output into build/ and tracks it)
+dist/
+*.egg
+*.egg-info/
+
+# ---------------------------------------------------------------------------
+# OS junk
+# ---------------------------------------------------------------------------
+
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

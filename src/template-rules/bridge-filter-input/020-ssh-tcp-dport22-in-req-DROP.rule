@@ -1,0 +1,9 @@
+# File: 020-ssh-tcp-dport22-in-request-drop.rule
+# Title: drop remote SSH client request to local SSH server
+# Family: bridge
+# Type: filter
+# Hook: input
+# Priority: filter(-200)
+
+tcp dport 22 counter log prefix "DROP bridge/filter/input: inbound SSH attempted" drop comment "remote-to-local SSH/TCP/22 request"
+

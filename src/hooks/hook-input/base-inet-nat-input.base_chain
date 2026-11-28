@@ -6,7 +6,7 @@
 # Chain:    inet_nat_input
 # Type:     nat
 # Hook:     input
-# Priority: -11 (filter(0) - 11)
+# Priority: -11
 # Policy:   accept
 # Called by: types/nat-inet.table
 # Description:

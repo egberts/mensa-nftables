@@ -26,7 +26,7 @@
 
         counter comment "device outbound inet/filter/output_filter"
         oif vmap @map_dispatch_inet_filter_output_filter_devices
-        counter comment "device outbound inet/filter/output_filter, post dispatch"
+        counter comment "DROPPING?: device outbound inet/filter/output_filter, post dispatch"
     }
 
     # Register all inet_filter_output_filter devices

@@ -6,8 +6,8 @@
 # Chain:    inet_filter_input
 # Type:     filter
 # Hook:     input
-# Priority: -11 (filter(0) - 11)
-# Policy:   DROP
+# Priority: -11
+# Policy:   accept
 # Called by: types/filter-inet.table
 # Description:
 #
@@ -17,7 +17,7 @@
 
     # Pre-declare table before map/vmap
     chain inet_filter_input {
-        # ip family_spec gets the final 'drop' policy
+        # ip family_spec gets the final 'accept' policy
         type filter hook input priority -11; policy accept;
         counter comment "inbound inet/filter/input"
     }
@@ -31,6 +31,5 @@
 
     chain inet_filter_input {
         counter comment "inbound inet/filter/input"
-        # TODO Add 'limit 5/s' here
-        log prefix "DROP inet/filter/input unknown ZONE: " drop
     }
+

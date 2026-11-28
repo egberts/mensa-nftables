@@ -4,7 +4,7 @@
 # Family:   inet
 # Type:     filter
 # Hook:     postrouting
-# Priority: -11 (filter(0) - 11)
+# Priority: -11
 # Policy:   accept
 # Table:    *
 # Chain:    inet_filter_postrouting_filter
@@ -16,7 +16,7 @@
 #
 #    TCP-specific early filtering / marking / logging.
 #      - tcp dport, tcp sport, tcp flags, tcp option 
-#      - ct state, meta mark set, log, drop/accept, rate-limiting, etc.
+#      - ct state, meta mark set, log, accept/accept, rate-limiting, etc.
 #
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only

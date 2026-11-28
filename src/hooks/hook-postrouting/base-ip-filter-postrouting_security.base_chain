@@ -4,7 +4,7 @@
 # Family:   ip
 # Type:     filter
 # Hook:     postrouting
-# Priority: +40 (security(50) - 10)
+# Priority: 40
 # Policy:   accept
 # Table:    *
 # Chain:    ip_filter_postrouting_security

@@ -4,7 +4,7 @@
 # Family:   ip
 # Type:     route
 # Hook:     output
-# Priority: -10 (over Libvirt/Docker filter(0) and ip/ip6 filter-1)
+# Priority: -10
 # Policy:   accept
 # Table:    ip_route
 # Chain:    ip_route_output

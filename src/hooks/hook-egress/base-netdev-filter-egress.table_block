@@ -7,7 +7,7 @@
 # Type:     filter
 # Hook:     egress
 # Priority: *
-# Policy:   *
+# Policy:   accept
 # Called by: types/filter-egress.table
 # Description:
 #     Scanning across all zones, picking up egress/egress chain candidates

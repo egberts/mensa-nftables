@@ -6,8 +6,8 @@
 # Chain:    arp_filter_output
 # Type:     filter
 # Hook:     output
-# Priority: -10 (over Libvirt/Docker filter(0))
-# Policy:   DROP
+# Priority: -10
+# Policy:   accept
 # Called by: types/filter-arp.table
 # Description:
 #
@@ -20,7 +20,8 @@
 
     # Pre-declare table before map/vmap
     chain arp_filter_output {
-        type filter hook output priority -10; policy drop;
+        type filter hook output priority -10; policy accept;
+
         counter comment "outbound arp/filter/output"
     }
 
@@ -33,6 +34,4 @@
 
     chain arp_filter_output {
         counter comment "outbound arp/filter/output"
-        # TODO Add 'limit 5/s' here
-        log prefix "DROP arp/filter/output unknown ZONE: " drop
     }

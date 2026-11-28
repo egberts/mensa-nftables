@@ -4,7 +4,7 @@
 # Family:   inet
 # Type:     route
 # Hook:     output
-# Priority: -11 (over Libvirt/Docker filter(0) and ip/ip6 filter-1)
+# Priority: -11
 # Policy:   accept
 # Table:    inet_route
 # Chain:    inet_route_output

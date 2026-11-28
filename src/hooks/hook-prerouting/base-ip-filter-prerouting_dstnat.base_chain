@@ -4,7 +4,7 @@
 # Family:   ip
 # Type:     filter
 # Hook:     prerouting
-# Priority: -110 (dstnat (-100) - 10, before ip-dstnat(-105) and ip6-dstnat(-105))
+# Priority: -110
 # Policy:   accept
 # Table:    *
 # Chain:    ip_filter_prerouting

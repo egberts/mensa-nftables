@@ -2,12 +2,12 @@
 # Path:     hooks/hook-output/
 # Title:    Base chain for the output hook (inet family, nat type)
 # Family:   inet
-# Table:    inet_nat
-# Chain:    inet_nat_output
 # Type:     nat
 # Hook:     output
-# Priority: -11 (filter(0)-11)
+# Priority: -11
 # Policy:   accept
+# Table:    inet_nat
+# Chain:    inet_nat_output
 # Called by: types/nat-inet.table
 # Description:
 #

@@ -1,0 +1,9 @@
+# File: 020-ssh-tcp-sport22-in-reply-drop.rule
+# Title: Drop remote SSH server reply to local SSH client
+# Family: bridge
+# Type: filter
+# Hook: input
+# Priority: filter(-200)
+
+tcp sport 22 counter log prefix "DROP bridge/filter/input: outbound SSH attempted" drop comment "remote-to-local SSH/TCP/22 reply"
+

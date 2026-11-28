@@ -7,7 +7,7 @@
 # Type:     filter
 # Hook:     ingress
 # Priority: *
-# Policy:   *
+# Policy:   accept
 # Called by: types/filter-ingress.table
 # Description:
 #     Scanning across all zones, picking up ingress/egress chain candidates

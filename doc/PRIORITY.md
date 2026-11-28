@@ -10,10 +10,38 @@ Those are two different security properties,
 * INPUT: Sysadmin goes first. An administrative drop prevents Docker and Libvirt from processing the packet at that hook.
 * OUTPUT: Sysadmin goes last. An administrative drop prevents the packet from proceeding beyond that hook.
 
-Also at input, INET family get first priority before ip/ip6 
-Also at output, INET family get last priority after ip/ip6 
+## Family-spec ordering invariant (`family`)
 
-Combining both the overall authoritative stance and inet vs. ip/ip6, we get this sysadmin nftables:
+`family` = nftables `family`. (`family_spec` is the upstream nftables **bison** token name for this; we say `family`.) Lower numeric `priority` runs first; **`drop` in an earlier
+base chain wins; `accept` does not stop later base chains.** The ordering is **directional** —
+it gives sysadmin the **last say** on filtering — and applies per hook and chain-type mechanism
+(`filter`, `nat`, `route`, …):
+
+**INBOUND** — `ingress`, `prerouting`, `input`, `forward`:
+
+    **`inet` < `ip6` < `ip`**     (lower number runs first)
+
+`inet` family first, `ip6` second, **`ip` family last / dropped last** (`ip` has the
+highest number). Sysadmin-early + `ip` last => first opportunity to reject.
+
+**OUTBOUND** — `output`, `postrouting`, `egress`:
+
+    **`ip` < `ip6` < `inet`**     (lower number runs first)
+
+`ip` family first, `ip6` second, **`inet` family last / dropped last** (`inet` has the
+highest number). Sysadmin-late + `inet` last => final opportunity to reject.
+
+(All `family` = nftables `family`; see `tools/template-rules.rule.header.template`,
+"Priority (ALL family)".) `bridge`, `netdev`, and `arp` use their own separate priority
+namespaces and are ordered independently of the `inet`/`ip6`/`ip` triple. (`egress` is `netdev`.)
+
+This refines the asymmetric stance above: **at input, `inet` first, `ip6`, `ip` last; at output,
+`ip` first, `ip6`, `inet` last** — combined with `INPUT` sysadmin-early / `OUTPUT` sysadmin-late
+you still get first opportunity to reject (input) and final opportunity to reject (output), and
+sysadmin retains the last say on filtering.
+
+Combining both the overall authoritative stance and inbound `inet`/`ip6`/`ip` vs. outbound
+`ip`/`ip6`/`inet`, we get this sysadmin nftables:
 
 # Netfilter Hook Priority Reference
 
@@ -21,40 +49,54 @@ Combining both the overall authoritative stance and inet vs. ip/ip6, we get this
 
 | **Priority** | **Hook**                 | **Owner**          | **Family**                 | **Chain type**                                      | **Type / reference**      |
 | ------------ | ------------------------ | ------------------ | -------------------------- | --------------------------------------------------- | ------------------------- |
-| -311         | ingress                  | Sysadmin           | netdev                     | `filter`                                            | filter (0) - 311          |
-| -310         | ingress                  | Sysadmin           | inet                       | `filter`                                            | filter (0) - 310          |
+| -311         | ingress                  | Sysadmin           | netdev                     | `filter`                                            | raw (-300) - 11           |
+| -310         | ingress                  | Sysadmin           | inet                       | `filter`                                            | raw (-300) - 10           |
 | -310         | prerouting               | Sysadmin           | bridge                     | `filter`                                            | dstnat (-300) - 10        |
 | -300         | prerouting               | Netfilter          | bridge                     | `filter`                                            | dstnat                    |
 | -300         | prerouting               | Docker             | ip, ip6                    | `filter`                                            | raw (where registered)    |
-| -225         | prerouting               | Netfilter          | ip, ip6, inet              | `filter`                                            | SELinux first             |
+| -225         | prerouting               | Netfilter          | inet, ip6, ip              | `filter`                                            | SELinux first             |
 | -210         | prerouting               | Sysadmin           | bridge                     | `filter`                                            | filter (-200) - 10        |
 | -210         | prerouting               | Sysadmin           | inet                       | `filter`                                            | conntrack (-200) - 10     |
-| -205         | prerouting               | Sysadmin           | ip, ip6                    | `filter`                                            | conntrack (-200) - 5      |
-| -200         | prerouting               | Netfilter          | ip, ip6, inet              | `filter`                                            | conntrack                 |
+| -209         | prerouting               | Sysadmin           | ip6                        | `filter`                                            | conntrack (-200) - 9      |
+| -208         | prerouting               | Sysadmin           | ip                         | `filter`                                            | conntrack (-200) - 8      |
+| -200         | prerouting               | Netfilter          | inet, ip6, ip              | `filter`                                            | conntrack                 |
 | -160         | prerouting               | Sysadmin           | inet                       | `filter`, `nat`                                     | mangle (-150) - 10        |
-| -155         | prerouting               | Sysadmin           | ip, ip6                    | `filter`, `nat`                                     | mangle (-150) - 5         |
-| -150         | prerouting               | Netfilter          | ip, ip6, inet              | `filter`, `nat`                                     | mangle                    |
+| -159         | prerouting               | Sysadmin           | ip6                        | `filter`, `nat`                                     | mangle (-150) - 9         |
+| -158         | prerouting               | Sysadmin           | ip                         | `filter`, `nat`                                     | mangle (-150) - 8         |
+| -150         | prerouting               | Netfilter          | inet, ip6, ip              | `filter`, `nat`                                     | mangle                    |
 | -110         | prerouting               | Sysadmin           | inet                       | `filter`, `nat`                                     | dstnat (-100) - 10        |
-| -105         | prerouting               | Sysadmin           | ip, ip6                    | `filter`, `nat`                                     | dstnat (-100) - 5         |
+| -109         | prerouting               | Sysadmin           | ip6                        | `filter`, `nat`                                     | dstnat (-100) - 9         |
+| -108         | prerouting               | Sysadmin           | ip                         | `filter`, `nat`                                     | dstnat (-100) - 8         |
 | -100         | prerouting               | Docker / Libvirt   | ip, ip6                    | `filter`, `nat`                                     | dstnat (where registered) |
 | -10          | input                    | Sysadmin           | inet                       | `filter`, `nat`                                     | filter - 10               |
-| -5           | input                    | Sysadmin           | ip, ip6, bridge, arp       | `filter`; `nat` (ip, ip6 only)                      | filter (0) - 5            |
+| -9           | input                    | Sysadmin           | ip6                        | `filter`; `nat`                                     | filter (0) - 9            |
+| -8           | input                    | Sysadmin           | ip                         | `filter`; `nat`                                     | filter (0) - 8            |
+| -5           | input                    | Sysadmin           | bridge                     | `filter`                                            | filter (0) - 5            |
+| -5           | input                    | Sysadmin           | arp                        | `filter`                                            | filter (0) - 5            |
 | -3           | forward                  | Sysadmin           | inet                       | `filter`                                            | filter(0) - 3             |
-| -1           | forward                  | Sysadmin           | ip, ip6                    | `filter`                                            | filter(0)-1               |
+| -2           | forward                  | Sysadmin           | ip6                        | `filter`                                            | filter(0)-2               |
+| -1           | forward                  | Sysadmin           | ip                         | `filter`                                            | filter(0)-1               |
 | 0            | input / forward / output | Other applications | Varies                     | `filter`; `nat` (IP families, input/output); `route` (IP families, output) | filter |
-| +5           | output                   | Sysadmin           | ip, ip6, bridge, inet, arp | `filter`; `nat`, `route` (ip, ip6, inet only)       | filter (0) + 5            |
-| +10          | output                   | Sysadmin           | inet                       | `filter`, `nat`, `route`                            | filter (-200) + 10        |
+| +5           | output                   | Sysadmin           | ip6                        | `filter`; `nat`, `route` (ip, ip6, inet only)       | filter (0) + 5            |
+| +5           | output                   | Sysadmin           | bridge                     | `filter`                                            | filter (0) + 5            |
+| +5           | output                   | Sysadmin           | arp                        | `filter`                                            | filter (0) + 5            |
+| +8           | output                   | Sysadmin           | ip                         | `filter`; `nat`, `route` (ip, ip6, inet only)       | filter (0) + 8            |
+| +9           | output                   | Sysadmin           | ip6                        | `filter`; `nat`, `route` (ip, ip6, inet only)       | filter (0) + 9            |
+| +10          | output                   | Sysadmin           | inet                       | `filter`; `nat`, `route` (ip, ip6, inet only)       | filter (0) + 10           |
 | +50          | postrouting              | Netfilter          | ip, ip6, inet              | `filter`, `nat`                                     | security                  |
-| +55          | postrouting              | Sysadmin           | ip, ip6                    | `filter`, `nat`                                     | security (50) + 5         |
+| +58          | postrouting              | Sysadmin           | ip                         | `filter`, `nat`                                     | security (50) + 8         |
+| +59          | postrouting              | Sysadmin           | ip6                        | `filter`, `nat`                                     | security (50) + 9         |
 | +60          | postrouting              | Sysadmin           | inet                       | `filter`, `nat`                                     | security (50) + 10        |
 | +100         | output                   | Netfilter          | bridge                     | `filter`                                            | out                       |
 | +100         | postrouting              | Docker / Libvirt   | ip, ip6                    | `filter`, `nat`                                     | srcnat (where registered) |
-| +105         | postrouting              | Sysadmin           | ip, ip6                    | `filter`, `nat`                                     | srcnat (100) + 5          |
+| +108         | postrouting              | Sysadmin           | ip                         | `filter`, `nat`                                     | srcnat (100) + 8          |
+| +109         | postrouting              | Sysadmin           | ip6                        | `filter`, `nat`                                     | srcnat (100) + 9          |
 | +110         | postrouting              | Sysadmin           | inet                       | `filter`, `nat`                                     | srcnat (100) + 10         |
 | +110         | output                   | Sysadmin           | bridge                     | `filter`                                            | out (100) + 10            |
 | +200         | postrouting              | Sysadmin           | bridge                     | `filter`                                            | filter                    |
-| +205         | postrouting              | Sysadmin           | ip, ip6                    | `filter`, `nat`                                     | numeric priority          |
-| +210         | postrouting              | Sysadmin           | inet                       | `filter`, `nat`                                     | numeric priority          |
+| +205         | postrouting              | Sysadmin           | ip                         | `filter`, `nat`                                     | numeric priority          |
+| +206         | postrouting              | Sysadmin           | ip6                        | `filter`, `nat`                                     | numeric priority          |
+| +207         | postrouting              | Sysadmin           | inet                       | `filter`, `nat`                                     | numeric priority          |
 | +225         | postrouting              | Netfilter          | ip, ip6, inet              | `filter`, `nat`                                     | SELinux last              |
 | +300         | postrouting              | Netfilter          | bridge                     | `filter`                                            | srcnat                    |
 | +300         | postrouting              | Netfilter          | ip, ip6, inet              | `filter`, `nat`                                     | conntrack helper          |
@@ -70,9 +112,9 @@ Combining both the overall authoritative stance and inet vs. ip/ip6, we get this
 | **Priority** | **Hook**                 | **Owner**          | **Family**                 | **Chain type**                                      | **Type / reference**      |
 | ------------ | ------------------------ | ------------------ | -------------------------- | --------------------------------------------------- | ------------------------- |
 | -300         | prerouting               | Netfilter          | bridge                     | `filter`                                            | dstnat                    |
-| -225         | prerouting               | Netfilter          | ip, ip6, inet              | `filter`                                            | SELinux first             |
-| -200         | prerouting               | Netfilter          | ip, ip6, inet              | `filter`                                            | conntrack                 |
-| -150         | prerouting               | Netfilter          | ip, ip6, inet              | `filter`, `nat`                                     | mangle                    |
+| -225         | prerouting               | Netfilter          | inet, ip6, ip              | `filter`                                            | SELinux first             |
+| -200         | prerouting               | Netfilter          | inet, ip6, ip              | `filter`                                            | conntrack                 |
+| -150         | prerouting               | Netfilter          | inet, ip6, ip              | `filter`, `nat`                                     | mangle                    |
 | -100         | prerouting               | Docker / Libvirt   | ip, ip6                    | `filter`, `nat`                                     | dstnat (where registered) |
 | 0            | input / forward / output | Other applications | Varies                     | `filter`; `nat` (IP families, input/output); `route` (IP families, output) | filter |
 | +50          | postrouting              | Netfilter          | ip, ip6, inet              | `filter`, `nat`                                     | security                  |
@@ -104,15 +146,54 @@ Combining both the overall authoritative stance and inet vs. ip/ip6, we get this
 
 The administrative firewall uses asymmetric placement to establish early ingress rejection and final egress rejection.
 
-| Hook | Sysadmin priority | Relative position | Objective |
-|---|---:|---|---|
-| ingress | -311 / -310 | Early | Reject packets before IP processing |
-| prerouting | -210 / -160 / -110 | Early | Administrative packet processing |
-| input | -1 | First | Reject before Docker/Libvirt |
-| forward | To be determined | To be determined | Administrative forwarding policy |
-| output | +1 | Last | Final administrative outbound filtering |
-| postrouting | +55 / +60 / +105 / +110 | Late | Administrative postrouting processing |
-| egress | +305 / +310 | Late | Final interface-level filtering |
+This table is a copy of `##1. Priority table`, **Sysadmin rows only** (all non-sysadmin entries
+— Netfilter, Docker, Libvirt, Other applications, `docker0`/`DOCKER` — removed); priorities match
+`##1`. Ordering per hook/family follows `family`: **INBOUND `inet` < `ip6` < `ip`**; **OUTBOUND
+`ip` < `ip6` < `inet`**. **INPUT sysadmin-first / OUTPUT sysadmin-last.**
+
+| **Priority** | **Hook**   | **Family**  | **Chain type**             | **Type / reference**  | **Relative position** |
+| ------------ | ---------- | ----------- | -------------------------- | --------------------- | --------------------- |
+| -311         | ingress    | netdev      | `filter`                   | raw (-300) - 11       | Early                 |
+| -310         | ingress    | inet        | `filter`                   | raw (-300) - 10       | Early                 |
+| -310         | prerouting | bridge      | `filter`                   | dstnat (-300) - 10    | Early                 |
+| -210         | prerouting | bridge      | `filter`                   | filter (-200) - 10    | Early                 |
+| -210         | prerouting | inet        | `filter`                   | conntrack (-200) - 10 | Early                 |
+| -209         | prerouting | ip6         | `filter`                   | conntrack (-200) - 9  | Early                 |
+| -208         | prerouting | ip          | `filter`                   | conntrack (-200) - 8  | Early                 |
+| -160         | prerouting | inet        | `filter`, `nat`            | mangle (-150) - 10    | Early                 |
+| -159         | prerouting | ip6         | `filter`, `nat`            | mangle (-150) - 9     | Early                 |
+| -158         | prerouting | ip          | `filter`, `nat`            | mangle (-150) - 8     | Early                 |
+| -110         | prerouting | inet        | `filter`, `nat`            | dstnat (-100) - 10    | Early                 |
+| -109         | prerouting | ip6         | `filter`, `nat`            | dstnat (-100) - 9     | Early                 |
+| -108         | prerouting | ip          | `filter`, `nat`            | dstnat (-100) - 8     | Early                 |
+| -10          | input      | inet        | `filter`, `nat`            | filter - 10           | First                 |
+| -9           | input      | ip6         | `filter`; `nat`            | filter (0) - 9        | First                 |
+| -8           | input      | ip          | `filter`; `nat`            | filter (0) - 8        | First                 |
+| -5           | input      | bridge      | `filter`                   | filter (0) - 5        | First                 |
+| -5           | input      | arp         | `filter`                   | filter (0) - 5        | First                 |
+| -3           | forward    | inet        | `filter`                   | filter(0) - 3         | First                 |
+| -2           | forward    | ip6         | `filter`                   | filter(0)-2           | First                 |
+| -1           | forward    | ip          | `filter`                   | filter(0)-1           | First                 |
+| +5           | output     | ip6         | `filter`; `nat`, `route`   | filter (0) + 5        | Last                  |
+| +5           | output     | bridge      | `filter`                   | filter (0) + 5        | Last                  |
+| +5           | output     | arp         | `filter`                   | filter (0) + 5        | Last                  |
+| +8           | output     | ip          | `filter`; `nat`, `route`   | filter (0) + 8        | Last                  |
+| +9           | output     | ip6         | `filter`; `nat`, `route`   | filter (0) + 9        | Last                  |
+| +10          | output     | inet        | `filter`; `nat`, `route`   | filter (0) + 10       | Last                  |
+| +58          | postrouting| ip          | `filter`, `nat`            | security (50) + 8     | Late                  |
+| +59          | postrouting| ip6         | `filter`, `nat`            | security (50) + 9     | Late                  |
+| +60          | postrouting| inet        | `filter`, `nat`            | security (50) + 10    | Late                  |
+| +108         | postrouting| ip          | `filter`, `nat`            | srcnat (100) + 8      | Late                  |
+| +109         | postrouting| ip6         | `filter`, `nat`            | srcnat (100) + 9      | Late                  |
+| +110         | postrouting| inet        | `filter`, `nat`            | srcnat (100) + 10     | Late                  |
+| +110         | output     | bridge      | `filter`                   | out (100) + 10        | Last                  |
+| +200         | postrouting| bridge      | `filter`                   | filter                | Late                  |
+| +205         | postrouting| ip          | `filter`, `nat`            | numeric priority      | Late                  |
+| +206         | postrouting| ip6         | `filter`, `nat`            | numeric priority      | Late                  |
+| +207         | postrouting| inet        | `filter`, `nat`            | numeric priority      | Late                  |
+| +305         | egress     | netdev      | `filter`                   | numeric priority      | Late                  |
+| +310         | egress     | netdev      | `filter`                   | numeric priority      | Late                  |
+| +310         | postrouting| bridge      | `filter`                   | srcnat (300) + 10     | Late                  |
 
 ### Intended INPUT ordering
 

@@ -4,7 +4,7 @@
 # Family:   inet
 # Type:     filter
 # Hook:     prerouting
-# Priority: -11 (filter(0) - 11)
+# Priority: -11
 # Policy:   accept
 # Table:    *
 # Chain:    inet_filter_prerouting_filter

@@ -6,7 +6,7 @@
 # Chain:    ip6_nat_input
 # Type:     nat
 # Hook:     input
-# Priority: -10 (filter(0) - 10)
+# Priority: -10
 # Policy:   accept
 # Called by: types/nat-ip6.table
 # Description:

@@ -25,7 +25,7 @@
     chain ip6_filter_input {
         counter comment "device inbound ip6/filter/input"
         iif vmap @map_dispatch_ip6_filter_input_devices
-        counter comment "device inbound ip6/filter/input, post dispatch"
+        counter comment "DROPPING?: device inbound ip6/filter/input, post dispatch"
     }
 
     # Register all inet_filter_input devices
