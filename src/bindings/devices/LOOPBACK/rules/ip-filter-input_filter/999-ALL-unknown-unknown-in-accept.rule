@@ -1,0 +1,8 @@
+#
+# File: 100-icmp-all-out-accept.rule
+# Policy: Allow any inbound ICMP
+# Description:
+#
+
+        counter accept comment "local-to-remote LOOPBACK/ip/filter/input/*"
+
