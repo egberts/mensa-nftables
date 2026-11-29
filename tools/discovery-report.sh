@@ -3,7 +3,7 @@
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 # Discover network interfaces.
-source "${SCRIPT_DIR}/tools/discovery.sh" || exit 1
+source "${SCRIPT_DIR}/discovery.sh" || exit 1
 
 # Display discovered interfaces.
 printf 'Discovered interfaces: %d\n' "$NFT_INTERFACE_COUNT"

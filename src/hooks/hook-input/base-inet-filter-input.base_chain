@@ -1,13 +1,14 @@
+#
 # File:     base-inet-filter-input.base_chain
 # Path:     hooks/hook-input/
 # Title:    Base chain for the input hook (inet family, filter type)
 # Family:   inet
-# Table:    inet_filter
-# Chain:    inet_filter_input
 # Type:     filter
 # Hook:     input
 # Priority: -11
 # Policy:   accept
+# Table:    inet_filter
+# Chain:    inet_filter_input
 # Called by: types/filter-inet.table
 # Description:
 #

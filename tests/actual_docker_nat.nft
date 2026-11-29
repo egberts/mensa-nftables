@@ -1,0 +1,118 @@
+table ip libvirt_network {
+        chain forward {
+                type filter hook forward priority filter; policy accept;
+                counter jump guest_cross  # very common
+                counter jump guest_input  # very common
+                counter jump guest_output  # very common
+        }
+
+        chain guest_output {
+                iif "virbr2" counter  reject
+                # Warning: table ip nat is managed by iptables-nft, do not touch!
+                ip saddr 192.168.122.0/24 iif "virbr0" counter accept  # very common
+                # Warning: table ip filter is managed by iptables-nft, do not touch!
+                iif "virbr0" counter  reject
+                iif "virbr1" counter  reject
+        }
+
+        chain guest_input {
+                oif "virbr2" counter  reject
+                oif "virbr0" ip daddr 192.168.122.0/24 ct state established,related counter accept  # very common
+                oif "virbr0" counter  reject
+                oif "virbr1" counter  reject
+        }
+
+        chain guest_cross {
+                iif "virbr2" oif "virbr2" counter  accept
+                iif "virbr0" oif "virbr0" counter  accept
+                iif "virbr1" oif "virbr1" counter  accept
+        }
+
+        chain guest_nat {
+                type nat hook postrouting priority srcnat; policy accept;
+                ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter return  # common
+                ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter  return
+                meta l4proto tcp ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter masquerade  # common
+ to :1024-65535
+                meta l4proto udp ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter masquerade   # common
+to :1024-65535
+                ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter masquerade  # seldom
+        }
+}
+table ip6 libvirt_network {
+        chain forward {
+                type filter hook forward priority filter; policy accept;
+                counter  jump guest_cross
+                counter  jump guest_input
+                counter  jump guest_output
+        }
+
+        chain guest_output {
+        }
+
+        chain guest_input {
+        }
+
+        chain guest_cross {
+        }
+
+        chain guest_nat {
+                type nat hook postrouting priority srcnat; policy accept;
+        }
+}
+table ip nat {
+        chain DOCKER {
+                iifname "docker0" counter  return
+                iifname "br-c63fe14b8b62" counter  return
+        }
+
+        chain POSTROUTING {
+                type nat hook postrouting priority srcnat; policy accept;
+                ip saddr 172.17.0.0/16 oifname != "docker0" counter  xt target "MASQUERADE"
+                ip saddr 172.18.0.0/16 oifname != "br-c63fe14b8b62" counter  xt target "MASQUERADE"
+        }
+
+        chain PREROUTING {
+                type nat hook prerouting priority dstnat; policy accept;
+                xt match "addrtype" counter jump DOCKER  # common
+        }
+
+        chain OUTPUT {
+                type nat hook output priority dstnat; policy accept;
+                ip daddr != 127.0.0.0/8 xt match "addrtype" counter jump DOCKER  # common
+        }
+}
+table ip filter {
+        chain DOCKER {
+        }
+
+        chain DOCKER-ISOLATION-STAGE-1 {
+                iifname "docker0" oifname != "docker0" counter  jump DOCKER-ISOLATION-STAGE-2
+                iifname "br-c63fe14b8b62" oifname != "br-c63fe14b8b62" counter  jump DOCKER-ISOLATION-STAGE-2
+                counter return  # common
+        }
+
+        chain DOCKER-ISOLATION-STAGE-2 {
+                oifname "docker0" counter  drop
+                oifname "br-c63fe14b8b62" counter  drop
+                counter  return
+        }
+
+        chain FORWARD {
+                type filter hook forward priority filter; policy accept;
+                counter jump DOCKER-USER  # common
+                counter jump DOCKER-ISOLATION-STAGE-1  # common
+                oifname "docker0" xt match "conntrack" counter  accept
+                oifname "docker0" counter  jump DOCKER
+                iifname "docker0" oifname != "docker0" counter  accept
+                iifname "docker0" oifname "docker0" counter  accept
+                oifname "br-c63fe14b8b62" xt match "conntrack" counter  accept
+                oifname "br-c63fe14b8b62" counter  jump DOCKER
+                iifname "br-c63fe14b8b62" oifname != "br-c63fe14b8b62" counter  accept
+                iifname "br-c63fe14b8b62" oifname "br-c63fe14b8b62" counter  accept
+        }
+
+        chain DOCKER-USER {
+                counter return  # seldom
+        }
+}

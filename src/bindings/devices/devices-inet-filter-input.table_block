@@ -5,8 +5,8 @@
 # Family:   inet
 # Type:     filter
 # Hook:     input
-# Priority: -10 (filter(0) - 10)
-# Policy:   DROP
+# Priority: -11 (filter(0) - 11)
+# Policy:   accept
 # Table:    inet_filter
 # Chain:    inet_filter_input
 # Called by: hooks/hook-input/base-inet-filter-input.base_chain

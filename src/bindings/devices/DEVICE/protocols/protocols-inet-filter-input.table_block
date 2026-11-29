@@ -1,0 +1,29 @@
+#
+# File:     protocols-inet-filter-input.table_block
+# Path:     src/bindings/devices/DEVICE/protocols
+# Title:
+# Family:   inet
+# Type:     filter
+# Hook:     input
+# Priority: -11
+# Policy:   accept
+# Table:    inet_filter
+# Chain:    inet_filter_input_DEVICE
+# Called by: src/bindings/devices/DEVICE/bindings-device-inet-filter-input.table_block
+# Description:
+
+
+    # Pre-declare a protocol-to-device dispatcher for input hook, inet family, filter chain-type.
+    map map_dispatch_inet_filter_input_DEVICE_protocols {
+        type inet_proto : verdict
+    }
+
+    # Insert the jump lookup
+    chain inet_filter_input_DEVICE {
+        counter comment "device inbound DEVICE inet/filter/input"
+        meta l4proto vmap @map_dispatch_inet_filter_input_DEVICE_protocols
+        counter comment "device inbound inet/filter/input, proto dispatch"
+    }
+
+    # Register all protocols for this specific inet_filter_input device
+    include "bindings/devices/DEVICE/protocols/*proto-inet-filter-input-*.table_block"

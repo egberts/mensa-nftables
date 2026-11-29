@@ -1,19 +1,20 @@
+#
 # File:     bindings-device-inet-filter-input.table_block
 # Path:     bindings/devices/DEVICE/
 # Title:    Create regular chain and register with dispatcher of devices for inet/filter/input base chain
 # Family:   inet
-# Table:    filter_inet
-# Chain:    filter_inet_input
 # Type:     filter
 # Hook:     input
+# Priority: -11 (filter(0) - 11)
+# Policy:   accept (ip-filter-input does the DEFAULT-DENY drop)
+# Table:    inet_filter
+# Chain:    inet_filter_input_DEVICE
 # Device:   DEVICE
-# Priority: -110 (dstnat(-100)-10)
-# Policy:   DROP
-# Called by: binding/devices/DEVICE/device-inet-filter-input.chain_block
+# Called by: binding/devices/device-inet-filter-input.table_block
 # Description:
 #
 
-    # Add/register a Device Interface-to-firewall dispatch registry
+    # Add/register a Device to the Interface-to-firewall dispatch registry
     map map_dispatch_inet_filter_input_devices {
         typeof iif : verdict
         elements = {
@@ -22,6 +23,7 @@
         }
     }
 
+    # Do the rules for all priorities of input hook
     chain inet_filter_input_DEVICE {
         counter comment "BEGIN inbound DEVICE inet/filter/input"
 
@@ -30,16 +32,14 @@
     }
     # Split the chain so that other chains can be created (ie., dispatcher regular chain)
 
+    # After all rules are done for all priorities of this input hook, do ANY input protocols
+    include "bindings/devices/DEVICE/protocols/protocols-inet-filter-input.table_block"
 
-    # DEVICE/ZONE: Include all zones having this device inet/filter/input regular chain
+    # THEN go DEVICE-specific
     include "bindings/devices/DEVICE/zones/subzones-inet-filter-input.table_block"
 
-    # ZONE: Include all zones having this device inet/filter/input regular chain
+    # THEN go ZONE-specific
     # include "bindings/zones/zones-inet-filter-input.table_block"
-
-    # (TODO: can we symbolically link to the parent zones/ZONE here, instead of include a duplicate ZONE?)
-
-    # No need for DEVICE/DEVICE/ZONE; simply do a subdevice as DEVICE/ZONE
 
     chain inet_filter_input_DEVICE {
         counter comment "End inbound DEVICE inet/filter/input"

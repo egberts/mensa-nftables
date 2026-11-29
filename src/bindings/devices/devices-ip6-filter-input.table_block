@@ -28,6 +28,6 @@
         counter comment "DROPPING?: device inbound ip6/filter/input, post dispatch"
     }
 
-    # Register all inet_filter_input devices
-    include "bindings/devices/*/binding-device-inet-filter-input.table_block"
+    # Register all ip6_filter_input devices
+    include "bindings/devices/*/binding-device-ip6-filter-input.table_block"
 

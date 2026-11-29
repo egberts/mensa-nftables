@@ -14,7 +14,7 @@
 #
 
     # Add/register a Device Interface-to-firewall dispatch registry
-    map map_dispatch_arp_filter_output_devices {
+    map map_dispatch_arp_filter_output_DEVICE {
         typeof oif : verdict
         elements = {
             # use goto, this is the final descendance

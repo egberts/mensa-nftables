@@ -1,0 +1,26 @@
+#
+# File:     proto-inet-filter-input-tcp.table_block
+# Path:     src/bindings/devices/DEVICE/protocols
+# Family:   inet
+# Type:     filter
+# Hook:     input
+# Priority: -11
+# Table:    inet_filter
+# Chain:    inet_filter_input_DEVICE_tcp
+# Called by: src/bindings/devices/DEVICE/protocols/protocols-inet-filter-input.table_block
+# Description:
+
+    # Add/register a TCP protocol to the protocol-to-device dispatch registry
+    map map_dispatch_inet_filter_input_DEVICE_protocols {
+        type inet_proto : verdict
+        elements = {
+            # use goto, this is the final descendance
+            tcp : goto inet_filter_input_DEVICE_tcp,
+        }
+    }
+
+    chain inet_filter_input_DEVICE_tcp {
+        counter comment "remote-to-local DEVICE inet/filter/input/tcp"
+        include "src/bindings/devices/DEVICE/protocols/rules/inet-filter-input-tcp/*"
+        counter comment "remote-to-local DEVICE inet/filter/input/tcp"
+    }
