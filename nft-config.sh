@@ -309,18 +309,33 @@ emit_intf_defines() {
 
 # clone src/bindings/devices/DEVICE -> build/bindings/devices/<label>
 clone_device() {
-    local label=$1 ifname=$2 dest
+    local label=$1 ifname=$2 dest src_template
     dest="$BUILD_DIR/bindings/devices/$label"
-    [[ -d "$SRC_DEVICE_TEMPLATE" ]] || {
-        printf 'nft-config.sh: DEVICE template not found: %s\n' "$SRC_DEVICE_TEMPLATE" >&2
+
+    # source template: default src/bindings/devices/DEVICE; for LOOPBACK use
+    # a dedicated trimmed src/bindings/devices/LOOPBACK when present.
+    src_template="$SRC_DEVICE_TEMPLATE"
+    if [[ "$label" == "LOOPBACK" && -d "$SRC_DIR/bindings/devices/LOOPBACK" ]]; then
+        src_template="$SRC_DIR/bindings/devices/LOOPBACK"
+    fi
+    [[ -d "$src_template" ]] || {
+        printf 'nft-config.sh: DEVICE template not found: %s\n' "$src_template" >&2
         exit 1
     }
+
     rm -rf -- "$dest"
     mkdir -p -- "$(dirname -- "$dest")"
-    cp -a -- "$SRC_DEVICE_TEMPLATE" "$dest"
+    cp -a -- "$src_template" "$dest"
     strip_artifacts "$dest"
     rename_device "$dest" "$label"
-    refill_rules "$dest"
+
+    if [[ "$label" == "LOOPBACK" && -d "$src_template/rules" ]]; then
+        # LOOPBACK ships its own minimal rules/; keep it, do NOT re-fill
+        # from src/template-rules. Apply selective like-branch copying.
+        filter_all_rules "$dest"
+    else
+        refill_rules "$dest"
+    fi
 }
 
 # --- update nft-common with auto-filled per-device bindings -------------

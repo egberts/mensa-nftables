@@ -1,2 +1,0 @@
-
-        arp counter drop comment "remote-to-local LOOPBACK/arp/filter/input"
