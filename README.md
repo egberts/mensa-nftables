@@ -78,7 +78,7 @@ This is not a Sniffer that can monitor traffic; only the 'nft' add ruleset appro
 
 This gets you more than compliance with Common Core, DoD, CISecurity, PMCIA, HIPAA and other common cycbersecurity standards for networked firewall.
 
-Configuration Tool (TODO)
+Configuration Tool
 ====
 Need a `nft-config.sh` to create the `nft-common.sh`
 
