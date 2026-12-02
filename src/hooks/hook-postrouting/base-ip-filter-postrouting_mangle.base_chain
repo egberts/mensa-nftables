@@ -1,28 +1,26 @@
-# File:     base-ip-filter-postrouting_mangle.base_chain
-# Path:     hooks/hook-postrouting/
-# Title:    Base chain for the postrouting hook (ip family, filter type) of mangle(-150) priority
-# Family:   ip
-# Type:     filter
-# Hook:     postrouting
-# Priority: -160
-# Policy:   accept
-# Table:    *
-# Chain:    ip_filter_postrouting_mangle
-# Called by: types/filter-ip.table
-# Description:
 #
+# File: base-ip-filter-postrouting_mangle.base_chain
+# Path: hooks/hook-postrouting/
+# Title: Base chain ip/filter/postrouting/mangle
+# Family: ip
+# Type: filter
+# Hook: postrouting
+# Priority: -160 (mangle - 10)
+# Policy: accept
+# Zone: *
+# Table: ip_filter
+# Chain: ip_filter_postrouting_mangle
+# Called by: types/filter-ip.table
+# Description: 
 #    Ordinary early filtering / marking rules that run
 #    after conntrack (or at mangle priority).
-#
 #    TCP-specific early filtering / marking / logging.
 #      - tcp dport, tcp sport, tcp flags, tcp option 
 #      - ct state, meta mark set, log, drop/accept, rate-limiting, etc.
-#
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain ip_filter_postrouting_mangle {
         type filter hook postrouting priority -160; policy accept;
 

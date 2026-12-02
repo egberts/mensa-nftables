@@ -1,18 +1,20 @@
 #
 # File: subzones-inet-filter-prerouting_filter.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for inet/filter/prerouting
+# Title: Include subzones inet/filter/prerouting/filter
 # Family: inet
 # Type: filter
 # Hook: prerouting
+# Priority: -10 (filter - 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: -10 (filter(0)-10)
-# Table: filter_inet
+# Table: inet_filter
 # Chain: inet_filter_prerouting_filter_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-inet-filter-prerouting_filter.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_inet_filter_prerouting_filter_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain inet_filter_prerouting_filter_DEVICE {
         jump dispatcher_inet_filter_prerouting_filter_DEVICE_ZONE
     }
+

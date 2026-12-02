@@ -1,28 +1,27 @@
-# File:     base-ip-filter-prerouting_dstnat.base_chain
-# Path:     hooks/hook-prerouting/
-# Title:    Base chain for the prerouting hook (ip family, filter type)
-# Family:   ip
-# Type:     filter
-# Hook:     prerouting
-# Priority: -110
-# Policy:   accept
-# Table:    *
-# Chain:    ip_filter_prerouting
-# Called by: types/filter-ip.table
-# Description:
 #
+# File: base-ip-filter-prerouting_dstnat.base_chain
+# Path: hooks/hook-prerouting/
+# Title: Base chain ip/nat/prerouting/dstnat
+# Family: ip
+# Type: nat
+# Hook: prerouting
+# Priority: -110 (dstnat - 10)
+# Policy: accept
+# Zone: *
+# Table: ip_filter
+# Chain: ip_filter_prerouting_dstnat
+# Called by: types/filter-ip.table
+# Description: 
 #    Destination NAT / port-forwarding / redirect.
 #      - dnat to <addr>[:port] • redirect to :<port>
 #      - Matches on iif/iifname, tcp dport, udp dport,
 #            ip saddr/daddr, ip6 saddr/daddr, 
 #            ct state new, etc.
 #      - Priority is almost always dstnat (−100).
-#
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain ip_filter_prerouting_dstnat {
         type filter hook prerouting priority -110; policy accept;
 

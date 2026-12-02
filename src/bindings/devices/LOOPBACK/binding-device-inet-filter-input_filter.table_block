@@ -1,0 +1,39 @@
+#
+# File: binding-device-inet-filter-input_filter.table_block
+# Path: bindings/devices/LOOPBACK/
+# Title: Device binding inet/filter/input/filter
+# Family: inet
+# Type: filter
+# Hook: input
+# Priority: -11 (filter - 11)
+# Policy: accept
+# Zone: *
+# Device: LOOPBACK
+# Table: inet_filter
+# Chain: inet_filter_input_LOOPBACK
+# Called by: bindings/devices/devices-inet-filter-input_filter.table_block
+# Description: 
+    # Add/register a Device Interface-to-firewall dispatch registry
+#
+    map map_dispatch_inet_filter_input_devices {
+        typeof iif : verdict
+        elements = {
+            # use goto, this is the final descendance
+            $LOOPBACK_INTF_DEV : goto inet_filter_input_LOOPBACK,
+        }
+    }
+
+    chain inet_filter_input_LOOPBACK {
+        counter comment "BEGIN inbound LOOPBACK inet/filter/input"
+
+        # LOOPBACK: Include rules strictly for all sub-zones/sub-devices having inet/filter/input regular chain
+        include "bindings/devices/LOOPBACK/rules/inet-filter-input*/*.rule"
+    }
+    # Split the chain so that other chains can be created (ie., dispatcher regular chain)
+
+    # No ZONE support here.
+
+    chain inet_filter_input_LOOPBACK {
+        counter comment "End inbound LOOPBACK inet/filter/input"
+    }
+

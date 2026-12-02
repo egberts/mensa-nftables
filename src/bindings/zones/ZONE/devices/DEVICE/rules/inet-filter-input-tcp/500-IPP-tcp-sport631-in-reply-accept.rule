@@ -1,5 +1,17 @@
-
+#
 # File: 500-IPP-tcp-sport631-in-reply-accept.rule
-# Title: Allow remote Internet Printer Protocol server reply to local IPP client
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/inet-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp sport 631  counter accept comment "remote-to-local IPP/TCP/631 reply"
 
-tcp sport 631 accept comment "remote-to-local IPP/TCP/631 reply"

@@ -1,21 +1,21 @@
-# File:     base-bridge-filter-forward.base_chain
-# Path:     hooks/hook-forward/
-# Title:    Base chain for the forward hook (bridge family, filter type)
-# Family:   bridge
-# Table:    *
-# Chain:    bridge_filter_forward
-# Type:     filter
-# Hook:     forward
-# Priority: -210
-# Policy:   accept
-# Called by: types/filter-bridge.table
-# Description:
 #
+# File: base-bridge-filter-forward.base_chain
+# Path: hooks/hook-forward/
+# Title: Base chain bridge/filter/forward/filter
+# Family: bridge
+# Type: filter
+# Hook: forward
+# Priority: -210 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_forward
+# Called by: types/filter-bridge.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain bridge_filter_forward {
         type filter hook forward priority -210; policy accept;
         counter comment "inbound bridge/filter/forward"
@@ -31,3 +31,4 @@
     chain bridge_filter_forward {
         counter comment "inbound bridge/filter/forward"
     }
+

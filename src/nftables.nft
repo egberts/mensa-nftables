@@ -1,18 +1,30 @@
+#
+# File: nftables.nft
+# Path: ./
+# Title: nft script
+# Family: netdev
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: netdev_filter
+# Chain: types
+# Called by: TBD
+# Description: 
 #!/usr/sbin/nft -f
 ## ignored if included directly by 'nft -f'
-# File: nftables.nft
-# Title: Consolidate all types and all families together
-# Description:
 #   A multi-config file approach for a complete default-deny firewall using
 #   nftables.  Covers all:
 #     * base chain types and
 #     * network families
-#
-
 # site-specific settings, contains 'nft defines'
+#
 include "./nft-common.nft"
 
 # ensures that table exist, no matter what, so we can flush them, always
+# We elect to erase the entire tableset at once before deploying filters
+
 table netdev netdev_filter
 table inet inet_filter
 table ip ip_filter
@@ -40,20 +52,20 @@ flush table inet inet_route
 flush table ip ip_route
 flush table ip6 ip6_route
 
-include "types/filter-netdev.table"  # tested
+include "types/netdev-filter.table"  # tested
 
-include "types/filter-arp.table"  # tested
+include "types/arp-filter.table"  # tested
 
-include "types/filter-inet.table"
-include "types/filter-ip.table"
-include "types/filter-ip6.table"
-include "types/filter-bridge.table"
+include "types/inet-filter.table"
+include "types/ip-filter.table"
+include "types/ip6-filter.table"
+include "types/bridge-filter.table"
 
-include "types/nat-inet.table"  # remaining
-include "types/nat-ip.table"  # remaining
-include "types/nat-ip6.table"  # remaining
+include "types/inet-nat.table"  # remaining
+include "types/ip-nat.table"  # remaining
+include "types/ip6-nat.table"  # remaining
 
-include "types/route-inet.table"  # tested
-include "types/route-ip.table"  # tested
-include "types/route-ip6.table"  # tested
+include "types/inet-route.table"  # tested
+include "types/ip-route.table"  # tested
+include "types/ip6-route.table"  # tested
 

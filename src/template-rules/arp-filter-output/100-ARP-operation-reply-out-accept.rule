@@ -1,6 +1,17 @@
 #
 # File: 100-ARP-operation-reply-out-accept.rule
+# Path: template-rules/arp-filter-output/
+# Title: Rule
+# Family: arp
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow local ARP server operation reply to remote ARP client (ping in)
-
+# Zone: *
+# Table: arp_filter
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 arp operation 2 arp ptype 0x0800 arp daddr ip { $ZONE_INTF_ADDR, $GATEWAY_ROUTE_DEFAULT } counter accept comment "local-to-remote ARP reply"
 

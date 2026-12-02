@@ -1,9 +1,20 @@
 #
 # File: 210-ARP-Proxy-reply-in-monitor.rule
+# Path: bindings/zones/ZONE/rules/arp-filter-input/
+# Title: Rule
+# Family: arp
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Monitor ARP replies claiming addresses in the zone subnet
-# Description:
+# Zone: *
+# Table: arp_filter
+# Chain: *
+# Called by: TBD
+# Description: 
 #     Runs after ARP hook and zone interface map/vmap dispatch; no interface matching here.
 #     A reply advertising a subnet address is not proof of proxy ARP; ownership requires external IP/MAC bindings.
 #     Direction: remote-to-local; intended for arp input hook.
 #
 arp operation reply arp saddr ip $ZONE_INTF_LOCALNET counter comment "remote-to-local Proxy reply monitor"
+

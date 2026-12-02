@@ -1,19 +1,20 @@
-# File:     bindings-device-ip-filter-prerouting_filter.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for ip/filter/prerouting base chain
-# Family:   ip
-# Type:     filter
-# Hook:     prerouting
-# Device:   DEVICE
-# Priority: -10 (filter(0) - 10)
-# Policy:   *
-# Table:    filter_ip
-# Chain:    filter_ip_prerouting_filter
-# Called by: binding/devices/DEVICE/device-ip-filter-prerouting_filter.chain_block
-# Description:
 #
-
+# File: binding-device-ip-filter-prerouting_filter.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding ip/filter/prerouting/filter
+# Family: ip
+# Type: filter
+# Hook: prerouting
+# Priority: -10 (filter - 10)
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: ip_filter
+# Chain: ip_filter_prerouting_filter_DEVICE
+# Called by: bindings/devices/devices-ip-filter-prerouting_filter.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_ip_filter_prerouting_filter_devices {
         typeof iif : verdict
         elements = {

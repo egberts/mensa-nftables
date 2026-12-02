@@ -1,3 +1,17 @@
-
-
+#
+# File: 005-count-ipv6-packets.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 meta nfproto ipv6 counter comment "Diagnostic: count IPv6 packets"
+

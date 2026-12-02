@@ -1,21 +1,21 @@
-# File:     base-bridge-filter-output_out.base_chain
-# Path:     hooks/hook-output/
-# Title:    Base chain for the output hook (bridge family, filter type) for out(100) priority
-# Family:   bridge
-# Type:     filter
-# Hook:     output
-# Priority: 90
-# Policy:   accept
-# Table:    *
-# Chain:    bridge_filter_output_out
-# Called by: types/filter-bridge.table
-# Description:
 #
+# File: base-bridge-filter-output_out.base_chain
+# Path: hooks/hook-output/
+# Title: Base chain bridge/filter/output/out
+# Family: bridge
+# Type: filter
+# Hook: output
+# Priority: 90 (out - 10)
+# Policy: accept
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_output_out
+# Called by: types/filter-bridge.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain bridge_filter_output_out {
         type filter hook output priority 90; policy accept;
         counter comment "inbound bridge/filter/output_out"
@@ -31,3 +31,4 @@
     chain bridge_filter_output_out {
         counter comment "inbound bridge/filter/output_out"
     }
+

@@ -1,5 +1,17 @@
 #
-# File: 030-http-udp-sport80-in-req-accept.rule
-# Title: Allow remote HTTP UDP client request to local HTTP UDP server
-
+# File: 030-http-udp-dport80-in-req-accept.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp dport 80 counter accept comment "remote-to-local HTTP/UDP/80 request"
+

@@ -1,19 +1,20 @@
 #
 # File: subzones-ip6-filter-ingress.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip6/filter/ingress
+# Title: Include subzones ip6/filter/ingress/-10
 # Family: ip6
 # Type: filter
 # Hook: ingress
-# Device: DEVICE
 # Priority: -10
 # Policy: accept
-# Table: filter_ip6
+# Zone: *
+# Device: DEVICE
+# Table: ip6_filter
 # Chain: ip6_filter_ingress_DEVICE
-# Called by: bindings/devices/DEVICE/binding-device-bridge-filter-ingress.table_block
-#
-
+# Called by: TBD
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip6_filter_ingress_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)

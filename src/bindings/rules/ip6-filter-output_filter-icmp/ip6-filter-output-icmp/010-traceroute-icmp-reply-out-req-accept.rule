@@ -1,0 +1,21 @@
+#
+# File: 010-traceroute-icmp-reply-out-req-accept.rule
+# Path: template-rules/ip6-filter-output_filter-icmp/ip6-filter-output-icmp/
+# Title: Rule
+# Family: *
+# Type: route
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+# Outbound ICMP Time Exceeded response to inbound traceroute
+#
+icmp type time-exceeded counter accept comment "local-to-remote inbound traceroute iCMP exceeded response"
+
+# Outbound ICMP Destination Unreachable response to inbound traceroute
+icmp type destination-unreachable counter accept comment "local-to-remote inbound traceroute ICMP unreachable"
+

@@ -1,5 +1,17 @@
 #
 # File: 700-SpotifyDiscovery-udp-port57621-out-accept.rule
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow outbound Spotify Discovery broadcast
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+ip daddr $ZONE_INTF_BCAST udp sport == 57621 udp dport == 57621 counter accept comment "local-to-remote Spotify/UDP/56621 broadcast"
 
-ip daddr $ZONE_INTF_BCAST udp sport == 57621 udp dport == 57621 accept comment "local-to-remote Spotify/UDP/56621 broadcast"

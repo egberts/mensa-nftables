@@ -1,0 +1,17 @@
+#
+# File: 044-unknown-tcp-sport922-out-reply-DROP.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip6-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp sport 922 counter drop comment "remote-to-local ???/TCP/922 reply"
+

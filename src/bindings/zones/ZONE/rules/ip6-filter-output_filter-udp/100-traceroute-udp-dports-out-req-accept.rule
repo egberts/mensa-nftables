@@ -1,7 +1,18 @@
 #
-# File: 100-traceroute-udp-dports33434-out-req-accept.rule
-# Title: Allow local traceroute client request to remote traceroute server
-
+# File: 100-traceroute-udp-dports-out-req-accept.rule
+# Path: bindings/zones/ZONE/rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: route
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # Outbound UDP traceroute request
+#
 udp dport 33434-33534 accept comment "local-to-remote outbound traceroute request"
 

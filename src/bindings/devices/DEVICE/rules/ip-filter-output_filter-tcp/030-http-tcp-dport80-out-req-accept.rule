@@ -1,5 +1,17 @@
 #
-# File: 030-http-tcp-sport80-out-req-accept.rule
-# Title: Allow local HTTP client request to remote HTTP server
-
+# File: 030-http-tcp-dport80-out-req-accept.rule
+# Path: bindings/devices/DEVICE/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp dport 80 counter accept comment "local-to-remote HTTP/TCP/80 request"
+

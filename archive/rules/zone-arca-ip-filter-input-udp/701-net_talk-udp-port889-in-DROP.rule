@@ -10,4 +10,4 @@
 #  Purpose: Traffic-shaping statistics exchange
 #
 
-udp sport 889 udp dport 889 drop comment "remote-to-local net_talk/UDP/889 broadcast"
+udp sport 889 udp dport 889 counter drop comment "remote-to-local net_talk/UDP/889 broadcast"

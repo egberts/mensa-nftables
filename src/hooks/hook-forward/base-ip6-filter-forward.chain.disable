@@ -1,21 +1,21 @@
-# File:     base-ip6-filter-forward.chain
-# Path:     hooks/hook-forward/
-# Title:    Base chain for the forward hook (ip6 family, filter type)
-# Family:   ip6
-# Table:    *
-# Chain:    ip6_filter_forward
-# Type:     filter
-# Hook:     forward
-# Priority: -10
-# Policy:   accept
-# Called by: types/filter-ip6.table
-# Description:
 #
+# File: base-ip6-filter-forward.chain.disable
+# Path: hooks/hook-forward/
+# Title: Base chain
+# Family: ip6
+# Type: filter
+# Hook: forward
+# Priority: -10 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: ip6_filter
+# Chain: ip6_filter_forward
+# Called by: types/filter-ip6.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Declare an interface-to-chain dispatcher for forward hook
+#
     map map_dispatch_ip6_filter_forward_interface {
         typeof iif : verdict
     }

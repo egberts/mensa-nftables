@@ -1,0 +1,17 @@
+#
+# File: 100-Wireguard-udp-sport51820-in-reply-accept.rule
+# Path: template-rules/ip6-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp sport 51820 counter accept comment "remote-to-local Wireguard/UDP/51820 reply"
+

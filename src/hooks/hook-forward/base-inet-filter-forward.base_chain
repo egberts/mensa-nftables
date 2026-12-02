@@ -1,21 +1,21 @@
-# File:     base-inet-filter-forward.base_chain
-# Path:     hooks/hook-forward/
-# Title:    Base chain for the forward hook (inet family, filter type)
-# Family:   inet
-# Table:    inet_filter
-# Chain:    inet_filter_forward
-# Type:     filter
-# Hook:     forward
-# Priority: -11
-# Policy:   accept
-# Called by: types/filter-inet.table
-# Description:
 #
+# File: base-inet-filter-forward.base_chain
+# Path: hooks/hook-forward/
+# Title: Base chain inet/filter/forward/filter
+# Family: inet
+# Type: filter
+# Hook: forward
+# Priority: -11 (filter - 11)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_forward
+# Called by: types/filter-inet.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain inet_filter_forward {
         # ip family gets the last 'drop' word at priority -10
         type filter hook forward priority -11; policy accept;
@@ -32,3 +32,4 @@
     chain inet_filter_forward {
         counter comment "inbound inet/filter/forward"
     }
+

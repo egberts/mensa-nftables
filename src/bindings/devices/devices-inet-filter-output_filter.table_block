@@ -1,23 +1,22 @@
 #
-# File:     devices-inet-filter-output_filter.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/filter/output for filter(0) priority
-# Family:   inet
-# Type:     filter
-# Hook:     output
-# Priority: +10 (filter(0) + 10)
-# Policy:   DROP
-# Table:    inet_filter
-# Chain:    inet_filter_output_filter
-# Called by: hooks/hook-output/base-inet-filter-output_filter.base_chain
-# Description:
-#
+# File: devices-inet-filter-output_filter.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/filter/output/filter
+# Family: inet
+# Type: filter
+# Hook: output
+# Priority: +10 (filter + 10)
+# Policy: DROP
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_output_filter
+# Called by: bindings/binding-inet-filter-output.table_block, hooks/hook-output/base-inet-filter-output_filter.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for output hook, inet family, filter chain-type.
     # very useful when declaring multiple devices
+#
     map map_dispatch_inet_filter_output_filter_devices {
         typeof oif : verdict
     }

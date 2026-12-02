@@ -1,21 +1,21 @@
 #
-# File:     devices-inet-route-output.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/route/output
-# Family:   inet
-# Type:     route
-# Hook:     output
-# Priority: +10 (filter(0) + 10)
-# Policy:   accept
-# Table:    inet_route
-# Chain:    inet_route_output
+# File: devices-inet-route-output.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/route/output/filter
+# Family: inet
+# Type: route
+# Hook: output
+# Priority: +10 (filter + 10)
+# Policy: accept
+# Zone: *
+# Table: inet_route
+# Chain: inet_route_output
 # Called by: hooks/hook-output/base-inet-route-output.base_chain
-# Description:
-#
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
     # Pre-declare an interface-to-chain dispatcher for output hook, inet family, route chain-type.
+#
     map map_dispatch_inet_route_output_devices {
         typeof oif : verdict
     }

@@ -1,6 +1,17 @@
 #
 # File: 900-NetBIOS-tcp-dport139-in-req-DROP.rule
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/ip6-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: DENY remote NetBIOS client request to local NetBIOS server
-
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp dport { 139, 445 } counter drop comment "remote-to-local NetBIOS/TCP/139,445 request"
 

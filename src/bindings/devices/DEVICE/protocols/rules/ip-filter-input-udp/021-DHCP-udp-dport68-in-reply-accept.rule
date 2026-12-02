@@ -1,0 +1,20 @@
+#
+# File: 021-DHCP-udp-dport68-in-reply-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: Allow remote DHCPv4 server response to local DHCPv4 client
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+meta nfproto ipv4 udp sport 67 udp dport 68 counter accept \
+    comment "remote-to-local DHCP/UDP/68 response"
+
+udp sport 67 udp dport 68 notrack counter accept comment "remote-to-local DHCP/UDP/68 response"
+

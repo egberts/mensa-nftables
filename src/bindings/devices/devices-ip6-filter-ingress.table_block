@@ -1,22 +1,21 @@
 #
-# File:     devices-ip6-filter-ingress.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having ip6/filter/ingress
-# Family:   ip6
-# Table:    ip6_filter
-# Chain:    ip6_filter_ingress
-# Type:     filter
-# Hook:     ingress
-# Priority: -10 (over Libvirt/Docker filter(0) and ip/ip6 filter-1)
-# Policy:   DROP
-# Called by: hooks/hook-ingress/base-ip6-filter-ingress.base_chain
-# Description:
-#
+# File: devices-ip6-filter-ingress.table_block
+# Path: bindings/devices/
+# Title: Register devices ip6/filter/ingress/-10
+# Family: ip6
+# Type: filter
+# Hook: ingress
+# Priority: -10 (over Libvirt/Docker filter and ip/ip6 filter - 1)
+# Policy: DROP
+# Zone: *
+# Table: ip6_filter
+# Chain: ip6_filter_ingress
+# Called by: TBD
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for ingress hook, ip6 family, filter chain-type.
+#
     map map_dispatch_ip6_filter_ingress_devices {
         typeof iif : verdict
     }

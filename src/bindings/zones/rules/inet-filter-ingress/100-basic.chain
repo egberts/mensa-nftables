@@ -1,12 +1,23 @@
 #
-# File: 100-basic.rule
-# Path: rules/inet-filter-ingress/
+# File: 100-basic.chain
+# Path: bindings/zones/rules/inet-filter-ingress/
+# Title: Basic rules
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
 # Called by: zones/ZONE/netdev-filter-ingress-ZONE.chain
-
+# Description: 
         # Drop invalid Ethernet source addresses
-        ether saddr 00:00:00:00:00:00 drop
+#
+        ether saddr 00:00:00:00:00:00 counter drop
 
         # Drop IPv6 if this interface should be IPv4-only
-        ether type ip6 drop
+        ether type ip6 counter drop
 
         # Allow everything else
+

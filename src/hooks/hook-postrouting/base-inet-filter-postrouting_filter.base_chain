@@ -1,28 +1,26 @@
-# File:     base-inet-filter-postrouting_filter.base_chain
-# Path:     hooks/hook-postrouting/
-# Title:    Base chain for the postrouting hook (inet family, filter type) of filter(0) priority
-# Family:   inet
-# Type:     filter
-# Hook:     postrouting
-# Priority: -11
-# Policy:   accept
-# Table:    *
-# Chain:    inet_filter_postrouting_filter
-# Called by: types/filter-inet.table
-# Description:
 #
+# File: base-inet-filter-postrouting_filter.base_chain
+# Path: hooks/hook-postrouting/
+# Title: Base chain inet/filter/postrouting/filter
+# Family: inet
+# Type: filter
+# Hook: postrouting
+# Priority: -11 (filter - 11)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_postrouting_filter
+# Called by: types/filter-inet.table
+# Description: 
 #    Ordinary early filtering / marking rules that run
 #    after conntrack (or at filter priority).
-#
 #    TCP-specific early filtering / marking / logging.
 #      - tcp dport, tcp sport, tcp flags, tcp option 
 #      - ct state, meta mark set, log, accept/accept, rate-limiting, etc.
-#
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain inet_filter_postrouting_filter {
         type filter hook postrouting priority -11; policy accept;
 

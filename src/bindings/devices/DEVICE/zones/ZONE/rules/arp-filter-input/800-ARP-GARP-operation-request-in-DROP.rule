@@ -1,16 +1,26 @@
 #
-# File: 100-ARP-GARP-operation-request-in-DROP.rule
+# File: 800-ARP-GARP-operation-request-in-DROP.rule
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/arp-filter-input/
+# Title: Rule
+# Family: arp
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Ignore GARP new IP address announcement
-
+# Zone: *
+# Table: arp_filter
+# Chain: *
+# Called by: TBD
+# Description: 
 # pseudo-equivalence of (arp saddr ip) eq (arp daddr ip) counter log prefix "New IP address: " drop
 # @nh,112,32 == @nh,192,32 counter
 # (arp saddr ip) == (arp daddr ip)
-
 # for now, we detect MACDST=00:00:00:00:00:00
-
+#
 arp daddr ether 00:00:00:00:00:00 counter drop  # comment "remote-to-local GARP new IP address"
 arp daddr ether ff:ff:ff:ff:ff:ff counter drop  # comment "remote-to-local GARP new IP address"
 
 # ARP announcement / GARP candidate
 
 arp operation request arp saddr ip $ZONE_INTF_ADDR arp daddr ip $ZONE_INTF_ADDR counter
+

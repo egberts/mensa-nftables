@@ -1,11 +1,20 @@
-
 #
-#
-#
-
+# File: zones-arp-filter-output.table_block
+# Path: bindings/zones/
+# Title: Include zones arp/filter/output
+# Family: arp
+# Type: filter
+# Hook: output
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: arp_filter
+# Chain: arp_filter_output_DEVICE
+# Called by: bindings/devices/DEVICE/binding-device-arp-filter-output.table_block, hooks/hook-output/base-arp-filter-output.base_chain
+# Description: 
     # creates a registry for a zone-specific dispatcher only for arp/filter/output
     # empty map-less dispatcher table, crude first-come, first-serve vector list by registrants
-
+#
     include "bindings/zones/*/arp-filter-output.table_block"
 
     chain arp_filter_output_DEVICE {
@@ -17,3 +26,4 @@
 
 
     # no need to create a separate regular chain, fold it into the arp_filter_output base chain
+

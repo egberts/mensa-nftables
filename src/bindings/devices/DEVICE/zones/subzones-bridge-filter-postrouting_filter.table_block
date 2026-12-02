@@ -1,18 +1,20 @@
 #
 # File: subzones-bridge-filter-postrouting_filter.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for bridge/filter/postrouting
+# Title: Include subzones bridge/filter/postrouting/srcnat
 # Family: bridge
 # Type: filter
 # Hook: postrouting
+# Priority: +310 (srcnat + 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: +310 (srcnat(300)+10)
-# Table: filter_bridge
+# Table: bridge_filter
 # Chain: bridge_filter_postrouting_filter_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-bridge-filter-postrouting_filter.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_bridge_filter_postrouting_filter_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain bridge_filter_postrouting_filter_DEVICE {
         jump dispatcher_bridge_filter_postrouting_filter_DEVICE_ZONE
     }
+

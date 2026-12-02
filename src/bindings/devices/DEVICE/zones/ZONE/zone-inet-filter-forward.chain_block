@@ -1,24 +1,23 @@
 #
-# File:     inet-filter-forward.chain_block
-# Path:     bindings/devices/DEVICE/zones/ZONE
-# Title:    Base chain to a specific network interface device to the family/type/hook
-# Family:   inet
-# Type:     filter
-# Hook:     forward
-# Priority: -10 (filter(0)-10)
-# Policy:   accept
-# Table:    filter_inet
-# Chain:    filter_inet_forward_DEVICE
-# Called by: hooks/hook-forward/base-inet-filter-forward.table_block
-# Description:
-#
-
+# File: zone-inet-filter-forward.chain_block
+# Path: bindings/devices/DEVICE/zones/ZONE/
+# Title: Zone binding inet/filter/forward/filter
+# Family: inet
+# Type: filter
+# Hook: forward
+# Priority: -10 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: to
+# Called by: bindings/devices/DEVICE/zones/subzones-inet-filter-forward.table_block, hooks/hook-forward/base-inet-filter-forward.base_chain
+# Description: 
 # this is the part where it goes to rule-making
-
 # zone-specific redirect
 # filter_inet table
 #    filter_inet_forward_DEVICE base chain
         # anything inet-specific here?
         # Blackholing some private-net
-
+#
         include "bindings/devices/DEVICE/zones/ZONE/rules/inet-filter-forward*/*.rule"
+

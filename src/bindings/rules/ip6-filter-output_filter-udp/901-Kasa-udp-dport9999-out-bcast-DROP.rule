@@ -1,0 +1,18 @@
+#
+# File: 901-Kasa-udp-dport9999-out-bcast-DROP.rule
+# Path: template-rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: DENY local Kasa server broadcast to remote Kasa client
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#  Kasa protocol used by TP-Link devices
+#
+ip daddr 255.255.255.255 udp sport 9999 counter drop comment "local-to-remote Kasa/UDP/9999 broadcast"
+

@@ -1,8 +1,17 @@
 #
-# File: 100-icmp-all-out-accept.rule
+# File: 100-icmp-all-in-accept.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-input-icmp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow any inbound ICMP
-# Description:
-#
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # CMPv4 Type and Code reference
 # Type	Code	Description
 # 0	0	Echo Reply

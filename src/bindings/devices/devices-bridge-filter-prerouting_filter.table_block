@@ -1,22 +1,21 @@
 #
-# File:     devices-bridge-filter-prerouting_filter.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having bridge/filter/prerouting
-# Family:   bridge
-# Table:    bridge_filter
-# Chain:    bridge_filter_prerouting_filter
-# Type:     filter
-# Hook:     prerouting
-# Priority: -10 (filter(0) - 10)
-# Policy:   DROP
-# Called by: hooks/hook-prerouting/base-bridge-filter-prerouting.base_chain
-# Description:
-#
+# File: devices-bridge-filter-prerouting_filter.table_block
+# Path: bindings/devices/
+# Title: Register devices bridge/filter/prerouting/filter
+# Family: bridge
+# Type: filter
+# Hook: prerouting
+# Priority: -10 (filter - 10)
+# Policy: DROP
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_prerouting_filter
+# Called by: bindings/binding-bridge-filter-prerouting.table_block, hooks/hook-prerouting/base-bridge-filter-prerouting_filter.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for prerouting hook, bridge family, filter chain-type.
+#
     map map_dispatch_bridge_filter_prerouting_filter_devices {
         typeof iif : verdict
     }

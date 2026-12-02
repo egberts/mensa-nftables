@@ -1,19 +1,20 @@
-# File:     bindings-device-inet-filter-output_raw.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Regular chain with dispatcher for inet/filter/output with raw(300) priority
-# Family:   inet
-# Type:     filter
-# Hook:     output
-# Device:   DEVICE
-# Priority: +310 ((300)+10)
-# Policy:   DROP
-# Table:    filter_inet
-# Chain:    filter_inet_output_raw
-# Called by: binding/devices/DEVICE/device-inet-filter-output_raw.chain_block
-# Description:
 #
-
+# File: binding-device-inet-filter-output_raw.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding inet/filter/output/+310
+# Family: inet
+# Type: filter
+# Hook: output
+# Priority: +310 ((300)+10)
+# Policy: DROP
+# Zone: *
+# Device: DEVICE
+# Table: inet_filter
+# Chain: inet_filter_output_raw_DEVICE
+# Called by: bindings/devices/devices-inet-filter-output_raw.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_inet_filter_output_raw_devices {
         typeof oif : verdict
         elements = {

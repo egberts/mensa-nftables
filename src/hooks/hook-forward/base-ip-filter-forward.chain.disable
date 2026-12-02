@@ -1,21 +1,21 @@
-# File:     base-ip-filter-forward.chain
-# Path:     hooks/hook-forward/
-# Title:    Base chain for the forward hook (ip family, filter type)
-# Family:   ip
-# Table:    *
-# Chain:    ip_filter_forward
-# Type:     filter
-# Hook:     forward
-# Priority: -10
-# Policy:   accept
-# Called by: types/filter-ip.table
-# Description:
 #
+# File: base-ip-filter-forward.chain.disable
+# Path: hooks/hook-forward/
+# Title: Base chain
+# Family: ip
+# Type: filter
+# Hook: forward
+# Priority: -10 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: ip_filter
+# Chain: ip_filter_forward
+# Called by: types/filter-ip.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Declare an interface-to-chain dispatcher for forward hook
+#
     map map_dispatch_ip_filter_forward_interface {
         typeof iif : verdict
     }
@@ -35,3 +35,4 @@
 
         counter log prefix "FWD ip/filter/forward: " comment "unidentified interface filter forward"
     }
+

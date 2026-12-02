@@ -1,0 +1,17 @@
+#
+# File: 020-NTP-udp-sport123-in-reply-accept.rule
+# Path: template-rules/ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp sport 123 notrack counter accept comment "remote-to-local NTP/UDP/123 reply"
+

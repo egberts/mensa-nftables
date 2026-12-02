@@ -1,0 +1,17 @@
+#
+# File: 901-NetBIOSnameservice-udp-dports137-in-req-DROP.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip6-filter-input-tcp/zone-red-ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: DENY remote NetBIOS name service client request to local NetBIOS name service server
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp dport { 137, 138, 139, 445 } counter drop comment "remote-to-local NetBIOS/UDP/137 request"
+

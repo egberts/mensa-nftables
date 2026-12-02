@@ -1,11 +1,20 @@
-
 #
-#
-#
-
+# File: zones-arp-filter-input.table_block
+# Path: bindings/zones/
+# Title: Include zones arp/filter/input
+# Family: arp
+# Type: filter
+# Hook: input
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: arp_filter
+# Chain: arp_filter_input_DEVICE
+# Called by: bindings/devices/DEVICE/binding-device-arp-filter-input.table_block, hooks/hook-input/base-arp-filter-input.base_chain
+# Description: 
     # creates a registry for a zone-specific dispatcher only for arp/filter/input
     # empty map-less dispatcher table, crude first-come, first-serve vector list by registrants
-
+#
     include "bindings/zones/*/arp-filter-input.table_block"
 
     chain arp_filter_input_DEVICE {
@@ -17,3 +26,4 @@
 
 
     # no need to create a separate regular chain, fold it into the arp_filter_input base chain
+

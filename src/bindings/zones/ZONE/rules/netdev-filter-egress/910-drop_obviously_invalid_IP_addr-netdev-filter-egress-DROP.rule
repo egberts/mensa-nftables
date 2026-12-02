@@ -1,4 +1,19 @@
-
+#
+# File: 910-drop_obviously_invalid_IP_addr-netdev-filter-egress-DROP.rule
+# Path: bindings/zones/ZONE/rules/netdev-filter-egress/
+# Title: Rule ip/filter/egress
+# Family: ip
+# Type: filter
+# Hook: egress
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: ip_filter
+# Chain: *
+# Called by: TBD
+# Description: 
         # Block obviously invalid source addresses
+#
         ip saddr 127.0.0.0/8 counter drop
         ip saddr 127.0.0.0/8 counter drop
+

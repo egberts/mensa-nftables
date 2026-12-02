@@ -1,24 +1,23 @@
-# File:     base-arp-filter-output.base_chain
-# Path:     hooks/hook-output/
-# Title:    Base chain for the output hook (arp family, filter type)
-# Family:   arp
-# Table:    *
-# Chain:    arp_filter_output
-# Type:     filter
-# Hook:     output
-# Priority: -10
-# Policy:   accept
-# Called by: types/filter-arp.table
-# Description:
 #
+# File: base-arp-filter-output.base_chain
+# Path: hooks/hook-output/
+# Title: Base chain arp/filter/output/filter
+# Family: arp
+# Type: filter
+# Hook: output
+# Priority: -10 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: arp_filter
+# Chain: arp_filter_output
+# Called by: types/filter-arp.table
+# Description: 
 # Since 'device' attribute isn't available in base_chain
 # arp family, we declare the base chain here.
-#
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain arp_filter_output {
         type filter hook output priority -10; policy accept;
 
@@ -35,3 +34,4 @@
     chain arp_filter_output {
         counter comment "outbound arp/filter/output"
     }
+

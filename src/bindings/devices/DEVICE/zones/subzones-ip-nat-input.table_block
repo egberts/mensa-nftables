@@ -1,18 +1,20 @@
 #
 # File: subzones-ip-nat-input.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip/nat/input
+# Title: Include subzones ip/nat/input/-10
 # Family: ip
 # Type: nat
 # Hook: input
-# Device: DEVICE
 # Priority: -10 (nat(0)-10)
-# Table: nat_ip
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: ip_nat
 # Chain: ip_nat_input_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-ip-nat-input.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip_nat_input_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain ip_nat_input_DEVICE {
         jump dispatcher_ip_nat_input_DEVICE_ZONE
     }
+

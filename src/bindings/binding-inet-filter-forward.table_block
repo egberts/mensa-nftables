@@ -1,28 +1,26 @@
 #
-# File:     binding-inet-filter-forward.table_block
-# Path:     bindings/
-# Title:    Binding of forward hook of inet family, filter chain-type, to both by-zone and by-device
-# Family:   inet
-# Table:    filter_inet
-# Chain:    inet_filter_forward
-# Type:     filter
-# Hook:     forward
+# File: binding-inet-filter-forward.table_block
+# Path: bindings/
+# Title: Binding inet/filter/forward
+# Family: inet
+# Type: filter
+# Hook: forward
 # Priority: *
-# Policy:   *
-# Zone:     *
+# Policy: *
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_forward
 # Called by: hooks/hook-forward/base-inet-filter-forward.base_chain
-# Description:
-#
-
+# Description: 
 # filter_inet table
 #    inet_filter_forward base chain
-
+#
     error "I got here for ARP retest"
 
     include "bindings/devices/devices-inet-filter-forward*.table_block"
 
     # Declare an interface-to-chain dispatcher for forward hook, inet family, filter chain-type.
-    map map_dispatch_inet_filter_forward_interface {
+    map map_dispatch_inet_filter_forward_devices {
         typeof iif : verdict
     }
 

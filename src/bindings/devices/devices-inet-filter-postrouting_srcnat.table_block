@@ -1,22 +1,21 @@
 #
-# File:     devices-inet-filter-postrouting_srcnat.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/filter/postrouting
-# Family:   inet
-# Type:     filter
-# Hook:     postrouting
-# Priority: +110 (srcnat(100) + 10)
-# Policy:   accept
-# Table:    inet_filter
-# Chain:    inet_filter_postrouting_srcnat
-# Called by: hooks/hook-postrouting/base-inet-filter-postrouting_srcnat.base_chain
-# Description:
-#
+# File: devices-inet-filter-postrouting_srcnat.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/nat/postrouting/srcnat
+# Family: inet
+# Type: nat
+# Hook: postrouting
+# Priority: +110 (srcnat + 10)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_postrouting_srcnat
+# Called by: bindings/binding-inet-filter-postrouting.table_block, hooks/hook-postrouting/base-inet-filter-postrouting_srcnat.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for postrouting hook, inet family, filter chain-type.
+#
     map map_dispatch_inet_filter_postrouting_srcnat_devices {
         typeof oif : verdict
     }

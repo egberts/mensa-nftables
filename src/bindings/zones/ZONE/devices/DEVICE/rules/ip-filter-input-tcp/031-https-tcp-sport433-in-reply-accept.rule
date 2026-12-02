@@ -1,4 +1,17 @@
-# File: 031-https-tcp-sport443-in-reply-accept.rule
-# Title: Allow remote HTTPS server reply to local HTTPS client
-
+#
+# File: 031-https-tcp-sport433-in-reply-accept.rule
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/ip-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 443 counter accept comment "remote-to-local HTTPS/TCP/443 reply"
+

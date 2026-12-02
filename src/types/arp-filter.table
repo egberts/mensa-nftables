@@ -1,0 +1,24 @@
+#
+# File: arp-filter.table
+# Path: types/
+# Title: Table arp/filter
+# Family: arp
+# Type: filter
+# Hook: *
+# Priority: N/A
+# Policy: *
+# Zone: *
+# Table: arp_filter
+# Chain: and
+# Called by: nftables.nft
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+#
+table arp arp_filter {
+
+    include "hooks/hook-input/base-arp-filter-input*.base_chain";
+
+    include "hooks/hook-output/base-arp-filter-output*.base_chain";
+}
+

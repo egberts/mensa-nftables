@@ -1,6 +1,18 @@
+#
+# File: 005-count-ipv4-packets.rule
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Diagnostic
-# Title: count IPv4 packets
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # Direction: Server
-# Description:
-
+#
 meta nfproto ipv4 counter comment "Diagnostic: count IPv4 packets"
+

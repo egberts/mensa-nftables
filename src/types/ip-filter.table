@@ -1,0 +1,29 @@
+#
+# File: ip-filter.table
+# Path: types/
+# Title: Table ip/filter
+# Family: ip
+# Type: filter
+# Hook: *
+# Priority: N/A
+# Policy: *
+# Zone: *
+# Table: ip_filter
+# Chain: and
+# Called by: nftables.nft
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+#
+table ip ip_filter {
+
+    # was half-expecting ingress here, but no (only in inet)
+
+    include "./hooks/hook-prerouting/base-ip-filter-prerouting*.base_chain";
+    include "./hooks/hook-input/base-ip-filter-input*.base_chain";
+    include "./hooks/hook-forward/base-ip-filter-forward*.base_chain";
+    include "./hooks/hook-output/base-ip-filter-output*.base_chain";
+    include "./hooks/hook-postrouting/base-ip-filter-postrouting*.base_chain";
+    include "./hooks/hook-output/base-ip-route-output*.base_chain";
+}
+

@@ -1,0 +1,17 @@
+#
+# File: 010-tcp-syn-flooding-prevention.rule
+# Path: template-rules/ip6-filter-prerouting_filter-tcp/
+# Title: Rule inet/filter/prerouting/filter
+# Family: inet
+# Type: filter
+# Hook: prerouting
+# Priority: filter
+# Policy: DROP
+# Zone: red
+# Table: inet_filter
+# Chain: inet_filter_prerouting_red_tcp
+# Called by: zones/red/zone-inet-filter-prerouting-red.chain
+# Description: 
+#
+tcp dport 443 tcp flags syn notrack comment "remote-to-local TCP/SYN Flooding"
+

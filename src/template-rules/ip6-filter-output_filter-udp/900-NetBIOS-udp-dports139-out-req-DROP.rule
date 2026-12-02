@@ -1,6 +1,17 @@
 #
 # File: 900-NetBIOS-udp-dports139-out-req-DROP.rule
+# Path: template-rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: DENY local NetBIOS client request to remote NetBIOS server
-
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp dport { 137, 138, 139, 445 } counter drop comment "local-to-remote NetBIOS/UDP/139,445 request"
 

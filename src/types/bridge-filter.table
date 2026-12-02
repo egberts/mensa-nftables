@@ -1,0 +1,26 @@
+#
+# File: bridge-filter.table
+# Path: types/
+# Title: Table bridge/filter
+# Family: bridge
+# Type: filter
+# Hook: *
+# Priority: N/A
+# Policy: *
+# Zone: *
+# Table: bridge_filter
+# Chain: and
+# Called by: nftables.nft
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+#
+table bridge bridge_filter {
+
+    include "hooks/hook-prerouting/base-bridge-filter-prerouting*.base_chain";
+    include "hooks/hook-input/base-bridge-filter-input*.base_chain";
+    include "hooks/hook-forward/base-bridge-filter-forward*.base_chain";
+    include "hooks/hook-output/base-bridge-filter-output*.base_chain";
+    include "hooks/hook-postrouting/base-bridge-filter-postrouting*.base_chain";
+}
+

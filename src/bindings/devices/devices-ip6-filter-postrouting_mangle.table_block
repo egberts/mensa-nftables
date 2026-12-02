@@ -1,22 +1,21 @@
 #
-# File:     devices-ip6-filter-postrouting_mangle.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having ip6/filter/postrouting
-# Family:   ip6
-# Type:     filter
-# Hook:     postrouting
-# Priority: +160 (mangle(+150) + 10)
-# Policy:   accept
-# Table:    ip6_filter
-# Chain:    ip6_filter_postrouting_mangle
+# File: devices-ip6-filter-postrouting_mangle.table_block
+# Path: bindings/devices/
+# Title: Register devices ip6/filter/postrouting/mangle
+# Family: ip6
+# Type: filter
+# Hook: postrouting
+# Priority: +160 (mangle + 10)
+# Policy: accept
+# Zone: *
+# Table: ip6_filter
+# Chain: ip6_filter_postrouting_mangle
 # Called by: hooks/hook-postrouting/base-ip6-filter-postrouting_mangle.base_chain
-# Description:
-#
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for postrouting hook, ip6 family, filter chain-type.
+#
     map map_dispatch_ip6_filter_postrouting_mangle_devices {
         typeof oif : verdict
     }

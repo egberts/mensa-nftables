@@ -1,4 +1,19 @@
-
+#
+# File: 800-icmp-request-in-reply.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-input-icmp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # INPUT: accept replies to locally initiated pings
+#
 icmp type echo-reply counter accept comment "inbound ICMP/IP (ping) reply"
 icmpv6 type echo-reply counter accept comment "inbound ICMPv6/IP (ping) reply"
+

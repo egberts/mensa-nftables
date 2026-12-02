@@ -1,19 +1,20 @@
-# File:     bindings-device-ip-route-output.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for ip/route/output base chain
-# Family:   ip
-# Type:     route
-# Hook:     output
-# Device:   DEVICE
-# Priority: +10 (filter(0)+10)
-# Policy:   accept
-# Table:    route_ip
-# Chain:    route_ip_output
-# Called by: binding/devices/DEVICE/device-ip-route-output.table_block
-# Description:
 #
-
+# File: binding-device-ip-route-output.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding ip/route/output/filter
+# Family: ip
+# Type: route
+# Hook: output
+# Priority: +10 (filter + 10)
+# Policy: accept
+# Zone: *
+# Device: DEVICE
+# Table: ip_route
+# Chain: ip_route_output_DEVICE
+# Called by: bindings/devices/devices-ip-route-output.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_ip_route_output_devices {
         typeof oif : verdict
         elements = {

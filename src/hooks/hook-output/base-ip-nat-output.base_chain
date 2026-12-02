@@ -1,21 +1,21 @@
-# File:     base-ip-nat-output.base_chain
-# Path:     hooks/hook-output/
-# Title:    Base chain for the output hook (ip family, nat type)
-# Family:   ip
-# Type:     nat
-# Hook:     output
-# Priority: -10
-# Policy:   accept
-# Table:    ip_nat
-# Chain:    ip_nat_output
-# Called by: types/nat-ip.table
-# Description:
 #
+# File: base-ip-nat-output.base_chain
+# Path: hooks/hook-output/
+# Title: Base chain ip/nat/output/filter
+# Family: ip
+# Type: nat
+# Hook: output
+# Priority: -10 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: ip_nat
+# Chain: ip_nat_output
+# Called by: types/nat-ip.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain ip_nat_output {
         type filter hook output priority -10; policy accept;
 
@@ -33,3 +33,4 @@
 
         counter comment "inbound ip/nat/output"
     }
+

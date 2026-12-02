@@ -1,28 +1,29 @@
-# File:     base-netdev-filter-egress.table_block
-# Path:     hooks/hook-egress/
-# Title:    ALL egress hooks for netdev family and filter chain-type
-# Family:   netdev
-# Table:    filter_netdev
-# Chain:    *
-# Type:     filter
-# Hook:     egress
+#
+# File: base-netdev-filter-egress.table_block
+# Path: hooks/hook-egress/
+# Title: Base chain netdev/filter/egress
+# Family: netdev
+# Type: filter
+# Hook: egress
 # Priority: *
-# Policy:   accept
-# Called by: types/filter-egress.table
+# Policy: accept
+# Zone: *
+# Table: netdev_filter
+# Chain: devices
+# Called by: types/netdev-filter.table
+# Description: 
 # Description:
-#     Scanning across all zones, picking up egress/egress chain candidates
+#     Scans all configured network devices to identify eligible interfaces.
 #
-# The device name must identify an existing network interface.
+#     Selects devices with matching egress filtering rules.
 #
-# Requires Linux kernel 5.16 or later for netdev egress.
+#     Generates a device-specific egress base chain for each selected interface.
 #
-# No table here yet, (still have 'egress' and 'egress' to go)
-# No base chain here yet, that's zone-specific (by chain 'device' interface)
+#     Zone membership is optional; egress filtering is device-specific.
 #
+#     Requires Linux kernel 5.16 or later for netdev egress.
 
     # no declarative base chain here, chain devices are used in 'egress' and done later
-
-    # zone-in-device is done via 'devices/DEVICE/' subdirectories under this bindings/zones/ZONE/
     include "bindings/devices/*/binding-device-netdev-filter-egress.base_chain"  # wildcard is in device name
 
     # zones-in-zone are done via 'zones/ZONE/' subdirectories again under this bindings/zones/ZONE/
@@ -30,3 +31,4 @@
 
     # elsewhere,
     # devices-in-zone are done via 'zones/ZONE/' subdirectories under bindings/devices/DEVICE/
+

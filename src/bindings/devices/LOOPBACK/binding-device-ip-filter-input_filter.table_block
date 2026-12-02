@@ -1,0 +1,39 @@
+#
+# File: binding-device-ip-filter-input_filter.table_block
+# Path: bindings/devices/LOOPBACK/
+# Title: Device binding ip/filter/input/filter
+# Family: ip
+# Type: filter
+# Hook: input
+# Priority: -11 (filter - 10)
+# Policy: DROP
+# Zone: *
+# Device: LOOPBACK
+# Table: ip_filter
+# Chain: ip_filter_input_filter_LOOPBACK
+# Called by: TBD
+# Description: 
+    # Add/register a Device Interface-to-firewall dispatch registry
+#
+    map map_dispatch_ip_filter_input_filter_devices {
+        typeof iif : verdict
+        elements = {
+            # use goto, this is the final descendance
+            $LOOPBACK_INTF_DEV : goto ip_filter_input_filter_LOOPBACK,
+        }
+    }
+
+    chain ip_filter_input_filter_LOOPBACK {
+        counter comment "BEGIN inbound LOOPBACK ip/filter/input/filter(0)"
+
+        # LOOPBACK: Include rules strictly for all sub-zones/sub-devices having ip/filter/input regular chain
+        include "bindings/devices/LOOPBACK/rules/ip-filter-input_filter/*.rule"
+    }
+    # Split the chain so that other chains can be created (ie., dispatcher regular chain)
+
+    # No ZONE support here for loopback.
+
+    chain ip_filter_input_filter_LOOPBACK {
+        counter comment "End inbound LOOPBACK ip/filter/input/filter(0)"
+    }
+

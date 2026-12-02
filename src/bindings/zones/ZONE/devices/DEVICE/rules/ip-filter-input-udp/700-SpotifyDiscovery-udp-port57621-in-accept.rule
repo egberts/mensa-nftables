@@ -1,5 +1,17 @@
 #
 # File: 700-SpotifyDiscovery-udp-port57621-in-accept.rule
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow remote DNS client request to local NFS server1
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+ip daddr $ZONE_INTF_BCAST udp sport == 57621 udp dport == 57621 counter accept
 
-ip daddr $ZONE_INTF_BCAST udp sport == 57621 udp dport == 57621 accept

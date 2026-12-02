@@ -1,0 +1,28 @@
+#
+# File: 401-AlexaEchoService-tcp-sport4070-out-reply-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip6-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: Allow local Alexa Echo service server reply to remote Alexa Echo service local
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+# Amazon documentation identifies several ports associated with Alexa services:
+# Port	Protocol	Associated function
+# 123	UDP	NTP/time synchronization
+# 443	TCP	HTTPS
+# 3478	TCP/UDP	STUN/TURN connectivity
+# 4070	TCP/UDP	Alexa-associated service requirements
+# 5353	UDP	mDNS
+# 1900	UDP	SSDP discovery
+# 33434	TCP/UDP	Alexa service connectivity
+# 40317	TCP/UDP	Alexa service connectivity
+# 49317	TCP/UDP	Alexa service connectivity
+#
+tcp sport 4070 counter accept comment "local-to-remote AlexaSTUN/TCP/4070 reply"
+

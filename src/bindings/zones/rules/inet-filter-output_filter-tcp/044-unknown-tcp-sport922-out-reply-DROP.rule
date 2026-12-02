@@ -1,5 +1,17 @@
 #
-# File: 044-unknown-tcp-sport922-in-reply-DROP.rule
-# Title: Deny remote port 922/tcp server reply to local port 922/tcp client
+# File: 044-unknown-tcp-sport922-out-reply-DROP.rule
+# Path: bindings/zones/rules/inet-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 #
 tcp sport 922 counter drop comment "remote-to-local ???/TCP/922 reply"
+

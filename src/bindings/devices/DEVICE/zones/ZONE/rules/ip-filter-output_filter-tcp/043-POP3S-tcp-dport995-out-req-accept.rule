@@ -1,5 +1,17 @@
 #
-# File: POP3S-tcp-dport993-out-req-accept.rule
-# Title: Allow local POP3S client request to remote POP3S server
-
+# File: 043-POP3S-tcp-dport995-out-req-accept.rule
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp dport 995 counter accept comment "local-to-remote POP3S/TCP/955 request"
+

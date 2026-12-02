@@ -1,3 +1,17 @@
+#
 # File: 032-dns-tcp-sport53-in-reply-accept.rule
-
+# Path: bindings/zones/rules/inet-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 53 counter accept comment "remote-to-local DNS/TCP/53 reply"
+

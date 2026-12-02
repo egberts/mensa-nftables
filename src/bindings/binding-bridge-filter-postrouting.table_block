@@ -1,28 +1,26 @@
 #
-# File:     binding-bridge-filter-postrouting.table_block
-# Path:     bindings/
-# Title:    Binding of postrouting hook of bridge family, filter chain-type, to both by-zone and by-device
-# Family:   bridge
-# Table:    filter_bridge
-# Chain:    bridge_filter_postrouting
-# Type:     filter
-# Hook:     postrouting
+# File: binding-bridge-filter-postrouting.table_block
+# Path: bindings/
+# Title: Binding bridge/filter/postrouting
+# Family: bridge
+# Type: filter
+# Hook: postrouting
 # Priority: *
-# Policy:   *
-# Zone:     *
-# Called by: hooks/hook-postrouting/base-bridge-filter-postrouting.base_chain
-# Description:
-#
-
+# Policy: *
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_postrouting
+# Called by: TBD
+# Description: 
 # filter_bridge table
 #    bridge_filter_postrouting base chain
-
+#
     error "I got here for ARP retest"
 
     include "bindings/devices/devices-bridge-filter-postrouting*.table_block"
 
     # Declare an interface-to-chain dispatcher for postrouting hook, bridge family, filter chain-type.
-    map map_dispatch_bridge_filter_postrouting_interface {
+    map map_dispatch_bridge_filter_postrouting_devices {
         typeof iif : verdict
     }
 

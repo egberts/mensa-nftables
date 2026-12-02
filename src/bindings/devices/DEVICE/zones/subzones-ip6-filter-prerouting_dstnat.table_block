@@ -1,18 +1,20 @@
 #
 # File: subzones-ip6-filter-prerouting_dstnat.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip6/filter/prerouting
+# Title: Include subzones ip6/nat/prerouting/dstnat
 # Family: ip6
-# Type: filter
+# Type: nat
 # Hook: prerouting
+# Priority: -110 (dstnat - 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: -110 (dstnat(-100)-10)
-# Table: filter_ip6
+# Table: ip6_filter
 # Chain: ip6_filter_prerouting_dstnat_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-ip6-filter-prerouting_dstnat.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip6_filter_prerouting_dstnat_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)

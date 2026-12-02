@@ -1,19 +1,20 @@
-# File:     bindings-device-arp-filter-input.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for arp/filter/input base chain
-# Family:   arp
-# Table:    filter_arp
-# Chain:    filter_arp_input
-# Type:     filter
-# Hook:     input
-# Device:   DEVICE
-# Priority: *
-# Policy:   *
-# Called by: binding/devices/DEVICE/device-arp-filter-input.chain_block
-# Description:
 #
-
+# File: binding-device-arp-filter-input.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding arp/filter/input
+# Family: arp
+# Type: filter
+# Hook: input
+# Priority: *
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: arp_filter
+# Chain: arp_filter_input_DEVICE
+# Called by: bindings/devices/devices-arp-filter-input.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_arp_filter_input_DEVICE {
         typeof iif : verdict
         elements = {

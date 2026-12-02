@@ -1,0 +1,27 @@
+#
+# File: inet-filter.table
+# Path: types/
+# Title: Table inet/filter
+# Family: inet
+# Type: filter
+# Hook: *
+# Priority: N/A
+# Policy: *
+# Zone: *
+# Table: inet_filter
+# Chain: and
+# Called by: nftables.nft
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+#
+table inet inet_filter {
+
+    include "./hooks/hook-ingress/base-inet-filter-ingress*.table_block";
+    include "./hooks/hook-prerouting/base-inet-filter-prerouting*.base_chain";
+    include "./hooks/hook-input/base-inet-filter-input*.base_chain";
+    include "./hooks/hook-forward/base-inet-filter-forward*.base_chain";
+    include "./hooks/hook-output/base-inet-filter-output*.base_chain";
+    include "./hooks/hook-postrouting/base-inet-filter-postrouting*.base_chain";
+}
+

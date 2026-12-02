@@ -1,22 +1,21 @@
 #
-# File:     devices-inet-filter-forward.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/filter/forward
-# Family:   inet
-# Type:     filter
-# Hook:     forward
-# Priority: -10 (filter(0) - 10)  # we lean a bit more forward than other forward-er(s).
-# Policy:   DROP
-# Table:    inet_filter
-# Chain:    inet_filter_forward
-# Called by: hooks/hook-forward/base-inet-filter-forward.base_chain
-# Description:
-#
+# File: devices-inet-filter-forward.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/filter/forward/filter
+# Family: inet
+# Type: filter
+# Hook: forward
+# Priority: -10 (filter - 10)  # we lean a bit more forward than other forward-er(s).
+# Policy: DROP
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_forward
+# Called by: bindings/binding-inet-filter-forward.table_block, hooks/hook-forward/base-inet-filter-forward.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for forward hook, inet family, filter chain-type.
+#
     map map_dispatch_inet_filter_forward_devices {
         typeof iif : verdict
     }

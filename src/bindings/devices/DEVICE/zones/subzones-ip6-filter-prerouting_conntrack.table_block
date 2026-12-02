@@ -1,18 +1,20 @@
 #
 # File: subzones-ip6-filter-prerouting_conntrack.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip6/filter/prerouting
+# Title: Include subzones ip6/filter/prerouting/-210
 # Family: ip6
 # Type: filter
 # Hook: prerouting
-# Device: DEVICE
 # Priority: -210 ((-200)-10)
-# Table: filter_ip6
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: ip6_filter
 # Chain: ip6_filter_prerouting_conntrack_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-ip6-filter-prerouting_conntrack.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip6_filter_prerouting_conntrack_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)

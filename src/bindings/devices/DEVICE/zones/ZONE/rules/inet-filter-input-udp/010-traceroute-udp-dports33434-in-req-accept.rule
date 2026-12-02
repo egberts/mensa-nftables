@@ -1,6 +1,18 @@
 #
 # File: 010-traceroute-udp-dports33434-in-req-accept.rule
-# Title: Allow remote traceroute client request to local traceroute server
-
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/inet-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: route
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # Inbound UDP traceroute request
-udp dport 33434-33534 accept comment "remote-to-local inbound traceroute request"
+#
+udp dport 33434-33534 counter accept comment "remote-to-local inbound traceroute request"
+

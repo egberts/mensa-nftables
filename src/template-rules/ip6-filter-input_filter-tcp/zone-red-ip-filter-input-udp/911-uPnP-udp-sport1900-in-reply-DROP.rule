@@ -1,0 +1,17 @@
+#
+# File: 911-uPnP-udp-sport1900-in-reply-DROP.rule
+# Path: template-rules/ip6-filter-input-tcp/zone-red-ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp sport 1900 counter drop comment "remote-to-local uPnP/UDP/1900 client reply"
+

@@ -1,22 +1,21 @@
 #
-# File:     devices-inet-filter-prerouting_dstnat.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/filter/prerouting
-# Family:   inet
-# Type:     filter
-# Hook:     prerouting
-# Priority: -110 (dstnat(-100) - 10)
-# Policy:   accept
-# Table:    inet_filter
-# Chain:    inet_filter_prerouting_dstnat
-# Called by: hooks/hook-prerouting/base-inet-filter-prerouting_dstnat.base_chain
-# Description:
-#
+# File: devices-inet-filter-prerouting_dstnat.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/nat/prerouting/dstnat
+# Family: inet
+# Type: nat
+# Hook: prerouting
+# Priority: -110 (dstnat - 10)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_prerouting_dstnat
+# Called by: bindings/binding-inet-filter-prerouting.table_block, hooks/hook-prerouting/base-inet-filter-prerouting_dstnat.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for prerouting hook, inet family, filter chain-type.
+#
     map map_dispatch_inet_filter_prerouting_dstnat_devices {
         typeof iif : verdict
     }

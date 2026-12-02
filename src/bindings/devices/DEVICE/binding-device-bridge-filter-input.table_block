@@ -1,19 +1,20 @@
-# File:     bindings-device-bridge-filter-input.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for bridge/filter/input base chain
-# Family:   bridge
-# Table:    filter_bridge
-# Chain:    filter_bridge_input
-# Type:     filter
-# Hook:     input
-# Device:   DEVICE
-# Priority: *
-# Policy:   *
-# Called by: binding/devices/DEVICE/device-bridge-filter-input.chain_block
-# Description:
 #
-
+# File: binding-device-bridge-filter-input.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding bridge/filter/input
+# Family: bridge
+# Type: filter
+# Hook: input
+# Priority: *
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: bridge_filter
+# Chain: bridge_filter_input_DEVICE
+# Called by: bindings/devices/devices-bridge-filter-input.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_bridge_filter_input_devices {
         typeof iif : verdict
         elements = {

@@ -1,21 +1,21 @@
 #
-# File:     devices-inet-nat-output.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/nat/output
-# Family:   inet
-# Type:     nat
-# Hook:     output
-# Priority: +10 (filter(0) + 10)
-# Policy:   accept
-# Table:    inet_nat
-# Chain:    inet_nat_output
+# File: devices-inet-nat-output.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/nat/output/filter
+# Family: inet
+# Type: nat
+# Hook: output
+# Priority: +10 (filter + 10)
+# Policy: accept
+# Zone: *
+# Table: inet_nat
+# Chain: inet_nat_output
 # Called by: hooks/hook-output/base-inet-nat-output.base_chain
-# Description:
-#
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
     # Pre-declare an interface-to-chain dispatcher for output hook, inet family, nat chain-type.
+#
     map map_dispatch_inet_nat_output_devices {
         typeof oif : verdict
     }

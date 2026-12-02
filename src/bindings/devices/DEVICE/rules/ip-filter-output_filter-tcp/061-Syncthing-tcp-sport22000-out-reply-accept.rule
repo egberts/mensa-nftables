@@ -1,5 +1,17 @@
 #
 # File: 061-Syncthing-tcp-sport22000-out-reply-accept.rule
-# Title: Allow local Syncthing server reply to remote Syncthing client
-
+# Path: bindings/devices/DEVICE/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 22000 counter accept comment "local-to-remote Syncthing/TCP/22000 reply"
+

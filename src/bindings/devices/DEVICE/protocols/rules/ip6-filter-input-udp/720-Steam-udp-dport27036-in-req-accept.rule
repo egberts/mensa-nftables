@@ -1,0 +1,17 @@
+#
+# File: 720-Steam-udp-dport27036-in-req-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip6-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: Allow remote Steam client request to local Steam server
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp dport 27036 counter accept comment "remote-to-local Steam/UDP/27036 request"
+

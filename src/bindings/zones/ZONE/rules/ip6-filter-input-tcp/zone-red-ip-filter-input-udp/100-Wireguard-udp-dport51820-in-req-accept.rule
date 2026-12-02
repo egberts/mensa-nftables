@@ -1,5 +1,17 @@
 #
 # File: 100-Wireguard-udp-dport51820-in-req-accept.rule
-# Title: Allow remote Wireguard client request to local Wireguard server
-
+# Path: bindings/zones/ZONE/rules/ip6-filter-input-tcp/zone-red-ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp dport 51820 counter accept comment "remote-to-local Wireguard/UDP/51820 request"
+

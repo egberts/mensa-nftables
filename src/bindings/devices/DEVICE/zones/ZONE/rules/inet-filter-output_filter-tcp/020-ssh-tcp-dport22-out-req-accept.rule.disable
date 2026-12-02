@@ -1,5 +1,17 @@
 #
-# File: 020-ssh-tcp-dport22-out-request-accept.rule
-# Title: Allow local SSH client request to remote SSH server
-
+# File: 020-ssh-tcp-dport22-out-req-accept.rule.disable
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/inet-filter-output_filter-tcp/
+# Title: 020 ssh tcp dport22 out req accept.rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp dport 22 counter accept comment "local-to-remote SSH/TCP/22 request"
+

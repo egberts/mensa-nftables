@@ -1,5 +1,17 @@
 #
 # File: 720-Steam-udp-sport27036-in-reply-accept.rule
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow remote Steam server reply to local Steam client
-
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp sport 27036 counter accept comment "remote-to-local Steam/UDP/27036 reply"
+

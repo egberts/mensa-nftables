@@ -1,19 +1,20 @@
-# File:     bindings-device-ip-filter-input.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for ip/filter/input base chain
-# Family:   ip
-# Table:    filter_ip
-# Chain:    filter_ip_input
-# Type:     filter
-# Hook:     input
-# Device:   DEVICE
-# Priority: -110 (dstnat(-100)-10)
-# Policy:   DROP
-# Called by: binding/devices/DEVICE/device-ip-filter-input.chain_block
-# Description:
 #
-
+# File: binding-device-ip-filter-input.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding ip/filter/input/dstnat
+# Family: ip
+# Type: filter
+# Hook: input
+# Priority: -110 (dstnat - 10)
+# Policy: DROP
+# Zone: *
+# Device: DEVICE
+# Table: ip_filter
+# Chain: ip_filter_input_DEVICE
+# Called by: bindings/devices/devices-ip-filter-input.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_ip_filter_input_devices {
         typeof iif : verdict
         elements = {

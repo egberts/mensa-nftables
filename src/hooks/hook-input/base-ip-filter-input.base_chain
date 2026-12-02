@@ -1,21 +1,21 @@
-# File:     base-ip-filter-input.base_chain
-# Path:     hooks/hook-input/
-# Title:    Base chain for the input hook (ip family, filter type)
-# Family:   ip
-# Table:    ip_filter
-# Chain:    ip_filter_input
-# Type:     filter
-# Hook:     input
-# Priority: -10
-# Policy:   drop
-# Called by: types/filter-ip.table
-# Description:
 #
+# File: base-ip-filter-input.base_chain
+# Path: hooks/hook-input/
+# Title: Base chain ip/filter/input/filter
+# Family: ip
+# Type: filter
+# Hook: input
+# Priority: -10 (filter - 10)
+# Policy: drop
+# Zone: *
+# Table: ip_filter
+# Chain: ip_filter_input
+# Called by: types/filter-ip.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain ip_filter_input {
         type filter hook input priority -10; policy drop;
 
@@ -32,3 +32,4 @@
     chain ip_filter_input {
         counter comment "inbound ip/filter/input"
     }
+

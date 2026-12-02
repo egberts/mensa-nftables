@@ -1,9 +1,21 @@
-
+#
 # File: 010-traceroute-icmp-reply-in-req-accept.rule
-# Title: Allow remote NTP client request to local NTP server
-
+# Path: bindings/zones/ZONE/rules/inet-filter-input-icmp/
+# Title: Rule
+# Family: *
+# Type: route
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # Inbound ICMP Time Exceeded response to outbound traceroute
-icmp type time-exceeded accept comment "remote-to-local outbound traceroute ICMP exceeded response"
+#
+icmp type time-exceeded counter accept comment "remote-to-local outbound traceroute ICMP exceeded response"
 
 # Inbound ICMP Destination Unreachable response to outbound traceroute
-icmp type destination-unreachable accept comment "remote-to-local outbound traceroute ICMP unreachable"
+icmp type destination-unreachable counter accept comment "remote-to-local outbound traceroute ICMP unreachable"
+

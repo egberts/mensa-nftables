@@ -1,7 +1,18 @@
 #
-# File: 200-ARP-Probe-reply-out-accept.rule
+# File: 200-ARP-Probe-req-out-accept.rule
+# Path: template-rules/arp-filter-output/
+# Title: Rule
+# Family: arp
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow local ARP Probe server operation reply to remote ARP Probe client
-# Description:
+# Zone: *
+# Table: arp_filter
+# Chain: *
+# Called by: TBD
+# Description: 
 #     ARP probe (RFC 5227)
-
+#
 arp operation request arp saddr ip 0.0.0.0 counter comment "local-to-remote ARP Probe (RFC5227) request"
+

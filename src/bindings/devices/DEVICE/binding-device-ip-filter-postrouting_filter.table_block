@@ -1,20 +1,20 @@
 #
-# File:     bindings-device-ip-filter-postrouting_filter.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Regular chain with dispatcher for ip/filter/postrouting for filter(0) priority
-# Family:   ip
-# Type:     filter
-# Hook:     postrouting
-# Device:   DEVICE
-# Priority: +10 (filter(0)+10)
-# Policy:   accept
-# Table:    filter_ip
-# Chain:    filter_ip_postrouting_filter
-# Called by: binding/devices/DEVICE/device-ip-filter-postrouting_filter.chain_block
-# Description:
-#
-
+# File: binding-device-ip-filter-postrouting_filter.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding ip/filter/postrouting/filter
+# Family: ip
+# Type: filter
+# Hook: postrouting
+# Priority: +10 (filter + 10)
+# Policy: accept
+# Zone: *
+# Device: DEVICE
+# Table: ip_filter
+# Chain: ip_filter_postrouting_filter_DEVICE
+# Called by: bindings/devices/devices-ip-filter-postrouting_filter.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_ip_filter_postrouting_filter_devices {
         typeof oif : verdict
         elements = {

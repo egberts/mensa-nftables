@@ -1,19 +1,20 @@
-# File:     bindings-device-inet-nat-output.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for inet/nat/output base chain
-# Family:   inet
-# Type:     nat
-# Hook:     output
-# Device:   DEVICE
-# Priority: +10 (nat(0)+10)
-# Policy:   DROP
-# Table:    nat_inet
-# Chain:    nat_inet_output
-# Called by: binding/devices/DEVICE/device-inet-nat-output.chain_block
-# Description:
 #
-
+# File: binding-device-inet-nat-output.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding inet/nat/output/+10
+# Family: inet
+# Type: nat
+# Hook: output
+# Priority: +10 (nat(0)+10)
+# Policy: DROP
+# Zone: *
+# Device: DEVICE
+# Table: inet_nat
+# Chain: inet_nat_output_DEVICE
+# Called by: bindings/devices/devices-inet-nat-output.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_inet_nat_output_devices {
         typeof oif : verdict
         elements = {

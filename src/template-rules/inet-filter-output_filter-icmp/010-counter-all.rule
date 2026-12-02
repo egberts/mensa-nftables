@@ -1,2 +1,17 @@
-
+#
+# File: 010-counter-all.rule
+# Path: template-rules/inet-filter-output_filter-icmp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
     counter comment "inet/filter/input/icmp begins"
+

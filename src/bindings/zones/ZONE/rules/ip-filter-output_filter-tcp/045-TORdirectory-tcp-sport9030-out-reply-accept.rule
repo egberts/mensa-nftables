@@ -1,6 +1,17 @@
 #
 # File: 045-TORdirectory-tcp-sport9030-out-reply-accept.rule
-# Title: Allow local TORdirectory server reply to remote TORdirectory client
-
+# Path: bindings/zones/ZONE/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 9030 counter accept comment "local-to-remote TORdirectory/TCP/9030 reply"
 

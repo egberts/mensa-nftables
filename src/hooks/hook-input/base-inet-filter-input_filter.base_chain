@@ -1,0 +1,36 @@
+#
+# File: base-inet-filter-input_filter.base_chain
+# Path: hooks/hook-input/
+# Title: Base chain inet/filter/input/filter
+# Family: inet
+# Type: filter
+# Hook: input
+# Priority: -11 (filter - 11)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_input_filter
+# Called by: types/filter-inet.table
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+    # Pre-declare table before map/vmap
+#
+    chain inet_filter_input_filter {
+        # ip family_spec gets the final 'accept' policy
+        type filter hook input priority -11; policy accept;
+
+        counter comment "inbound inet/filter/input/filter(0)"
+    }
+
+    # creates a registry for zone-based dispatcher (will touch inet_filter_input_filter)
+    #include "bindings/zones/zones-inet-filter-input_filter.table_block"
+
+    # Declare an interface-to-chain dispatcher for input hook, inet family, filter chain-type. (will touch inet_filter_input_filter)
+    include "bindings/binding-inet-filter-input_filter.table_block"
+
+
+    chain inet_filter_input_filter {
+        log prefix "DROP inet/filter/input/filter(0): " counter drop comment "inbound inet/filter/input/filter(0)"
+    }
+

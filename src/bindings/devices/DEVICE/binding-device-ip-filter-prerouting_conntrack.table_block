@@ -1,19 +1,20 @@
-# File:     bindings-device-ip-filter-prerouting_conntrack.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for ip/filter/prerouting base chain
-# Family:   ip
-# Type:     filter
-# Hook:     prerouting
-# Device:   DEVICE
-# Priority: -210 ((-200) - 10)
-# Policy:   *
-# Table:    filter_ip
-# Chain:    filter_ip_prerouting_conntrack
-# Called by: binding/devices/DEVICE/device-ip-filter-prerouting_conntrack.chain_block
-# Description:
 #
-
+# File: binding-device-ip-filter-prerouting_conntrack.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding ip/filter/prerouting/-210
+# Family: ip
+# Type: filter
+# Hook: prerouting
+# Priority: -210 ((-200) - 10)
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: ip_filter
+# Chain: ip_filter_prerouting_conntrack_DEVICE
+# Called by: bindings/devices/devices-ip-filter-prerouting_conntrack.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_ip_filter_prerouting_conntrack_devices {
         typeof iif : verdict
         elements = {

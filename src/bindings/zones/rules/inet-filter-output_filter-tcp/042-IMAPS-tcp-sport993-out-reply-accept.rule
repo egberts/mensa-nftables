@@ -1,5 +1,17 @@
 #
-# File: IMAPS-tcp-sport993-out-reply-accept.rule
-# Title: Allow local IMAPS server reply to remote IMAPS client
-
+# File: 042-IMAPS-tcp-sport993-out-reply-accept.rule
+# Path: bindings/zones/rules/inet-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 993 counter accept comment "local-to-remote IMAPS/TCP/993 reply"
+

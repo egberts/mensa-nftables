@@ -1,18 +1,20 @@
 #
 # File: subzones-arp-filter-input.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for arp/filter/input
+# Title: Include subzones arp/filter/input/-10
 # Family: arp
-# Table: filter_arp
-# Chain: arp_filter_input_DEVICE
 # Type: filter
 # Hook: input
-# Device: DEVICE
 # Priority: -10
-# Called by: bindings/devices/DEVICE/binding-device-bridge-filter-input.table_block
-#
-
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: arp_filter
+# Chain: arp_filter_input_DEVICE
+# Called by: bindings/devices/DEVICE/binding-device-arp-filter-input.table_block, bindings/devices/DEVICE/binding-device-bridge-filter-input.table_block
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_arp_filter_input_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain arp_filter_input_DEVICE {
         jump dispatcher_arp_filter_input_DEVICE_ZONE
     }
+

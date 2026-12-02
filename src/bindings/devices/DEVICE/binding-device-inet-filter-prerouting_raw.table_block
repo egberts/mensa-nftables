@@ -1,19 +1,20 @@
-# File:     bindings-device-inet-filter-prerouting_raw.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for inet/filter/prerouting base chain
-# Family:   inet
-# Type:     filter
-# Hook:     prerouting
-# Device:   DEVICE
-# Priority: -310 (raw(-300) - 10)
-# Policy:   *
-# Table:    filter_inet
-# Chain:    filter_inet_prerouting_raw
-# Called by: binding/devices/DEVICE/device-inet-filter-prerouting_raw.chain_block
-# Description:
 #
-
+# File: binding-device-inet-filter-prerouting_raw.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding inet/filter/prerouting/raw
+# Family: inet
+# Type: filter
+# Hook: prerouting
+# Priority: -310 (raw - 10)
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: inet_filter
+# Chain: inet_filter_prerouting_raw_DEVICE
+# Called by: bindings/devices/devices-inet-filter-prerouting_raw.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_inet_filter_prerouting_raw_devices {
         typeof iif : verdict
         elements = {

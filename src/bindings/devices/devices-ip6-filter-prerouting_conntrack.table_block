@@ -1,22 +1,21 @@
 #
-# File:     devices-ip6-filter-prerouting_conntrack.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having ip6/filter/prerouting
-# Family:   ip6
-# Type:     filter
-# Hook:     prerouting
+# File: devices-ip6-filter-prerouting_conntrack.table_block
+# Path: bindings/devices/
+# Title: Register devices ip6/filter/prerouting/-210
+# Family: ip6
+# Type: filter
+# Hook: prerouting
 # Priority: -210 ((-200) - 10)
-# Policy:   accept
-# Table:    ip6_filter
-# Chain:    ip6_filter_prerouting_conntrack
+# Policy: accept
+# Zone: *
+# Table: ip6_filter
+# Chain: ip6_filter_prerouting_conntrack
 # Called by: hooks/hook-prerouting/base-ip6-filter-prerouting_conntrack.base_chain
-# Description:
-#
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for prerouting hook, ip6 family, filter chain-type.
+#
     map map_dispatch_ip6_filter_prerouting_conntrack_devices {
         typeof iif : verdict
     }

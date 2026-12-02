@@ -1,0 +1,18 @@
+#
+# File: 600-LIFX-udp-sport56700-out-reply-accept.rule
+# Path: template-rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: Allow local LIFX server reply to remote LIFX client
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#  LIFX LAN protocol used by WiFi lightbulbs (and Alexa Echo devices probing for it)
+#
+udp dport 56700 counter accept comment "local-to-remote LIFX/UDP/56700 reply"
+

@@ -1,0 +1,17 @@
+#
+# File: 040-IRCS-tcp-sport6697-in-reply-accept.rule
+# Path: template-rules/inet-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp sport 6697 counter accept comment "remote-to-local IRCS/TCP/6697 reply"
+

@@ -1,0 +1,26 @@
+#
+# File: netdev-filter.table
+# Path: types/
+# Title: Table netdev/filter
+# Family: netdev
+# Type: filter
+# Hook: *
+# Priority: N/A
+# Policy: *
+# Zone: *
+# Table: netdev_filter
+# Chain: and
+# Called by: nftables.nft
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+#
+table netdev netdev_filter {
+
+    # netdev/nat/ingress not supported
+    # netdev/nat/egress not supported
+
+    include "hooks/hook-ingress/base-netdev-filter-ingress*.table_block"
+    include "hooks/hook-egress/base-netdev-filter-egress*.table_block"
+}
+

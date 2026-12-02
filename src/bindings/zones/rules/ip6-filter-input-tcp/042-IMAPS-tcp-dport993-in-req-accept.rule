@@ -1,4 +1,17 @@
-# File: IMAPS-tcp-dport993-in-req-accept.rule
-# Title: Allow remote IMAPS client request to local IMAPS server
-
+#
+# File: 042-IMAPS-tcp-dport993-in-req-accept.rule
+# Path: bindings/zones/rules/ip6-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp dport 993 counter accept comment "remote-to-local IMAPS/TCP/993 request"
+

@@ -1,7 +1,17 @@
 #
 # File: 040-IRCS-tcp-dport6697-out-req-accept.rule
-# Title: Allow local IRC client request to remote secured IRC server
-
+# Path: bindings/devices/DEVICE/rules/inet-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp dport 6697 counter accept comment "local-to-remote IRCS/TCP/6697 request"
-
 

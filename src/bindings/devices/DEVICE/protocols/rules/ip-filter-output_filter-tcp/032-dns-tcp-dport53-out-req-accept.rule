@@ -1,0 +1,17 @@
+#
+# File: 032-dns-tcp-dport53-out-req-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp dport 53 counter accept comment "local-to-remote DNS/TCP/53 request"
+

@@ -1,2 +1,17 @@
-
+#
+# File: 999-ICMP-unknown-unknown-unknown-fwd-DROP.rule
+# Path: bindings/devices/LOOPBACK/rules/ip6-filter-forward/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
         icmp counter drop comment "remote-to-local LOOPBACK/ip6/filter/forward"
+

@@ -1,38 +1,39 @@
-# File:     bindings-device-inet-filter-output_raw.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Regular chain with dispatcher for inet/filter/output with raw(300) priority
-# Family:   inet
-# Type:     filter
-# Hook:     output
-# Device:   DEVICE
-# Priority: +310 ((300)+10)
-# Policy:   DROP
-# Table:    filter_inet
-# Chain:    filter_inet_output_raw
-# Called by: binding/devices/DEVICE/device-inet-filter-output_raw.chain_block
-# Description:
 #
-
+# File: binding-device-inet-filter-output_raw.table_block
+# Path: bindings/devices/LOOPBACK/
+# Title: Device binding inet/filter/output/+310
+# Family: inet
+# Type: filter
+# Hook: output
+# Priority: +310 ((300)+10)
+# Policy: DROP
+# Zone: *
+# Device: LOOPBACK
+# Table: inet_filter
+# Chain: inet_filter_output_raw_LOOPBACK
+# Called by: bindings/devices/devices-inet-filter-output_raw.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_inet_filter_output_raw_devices {
         typeof oif : verdict
         elements = {
             # use goto, this is the final descendance
-            $DEVICE_INTF_DEV : goto inet_filter_output_raw_DEVICE,
+            $LOOPBACK_INTF_DEV : goto inet_filter_output_raw_LOOPBACK,
         }
     }
 
-    chain inet_filter_output_raw_DEVICE {
-        counter comment "BEGIN inbound DEVICE inet/filter/output_raw"
+    chain inet_filter_output_raw_LOOPBACK {
+        counter comment "BEGIN inbound LOOPBACK inet/filter/output_raw"
 
-        # DEVICE: Include rules strictly for all sub-zones/sub-devices having inet/filter/output regular chain
-        include "bindings/devices/DEVICE/rules/inet-filter-output_raw*/*.rule"
+        # LOOPBACK: Include rules strictly for all sub-zones/sub-devices having inet/filter/output regular chain
+        include "bindings/devices/LOOPBACK/rules/inet-filter-output_raw*/*.rule"
     }
     # Split the chain so that other chains can be created (ie., dispatcher regular chain)
 
     # No ZONE support here for loopback.
 
-    chain inet_filter_output_raw_DEVICE {
-        counter comment "End inbound DEVICE inet/filter/output_raw"
+    chain inet_filter_output_raw_LOOPBACK {
+        counter comment "End inbound LOOPBACK inet/filter/output_raw"
     }
 

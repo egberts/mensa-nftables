@@ -1,24 +1,23 @@
 #
-# File:     zone-ip-filter-prerouting-filter.chain_block
-# Path:     bindings/devices/DEVICE/zones/ZONE
-# Title:    Base chain to a specific network interface device to the family/type/hook
-# Family:   ip
-# Type:     filter
-# Hook:     prerouting
-# Priority: -10 (filter(0)-10)
-# Policy:   accept
-# Table:    filter_ip
-# Chain:    filter_ip_prerouting_filter_DEVICE
-# Called by: hooks/hook-prerouting/base-ip-filter-prerouting-filter.table_block
-# Description:
-#
-
+# File: zone-ip-filter-prerouting_filter.chain_block
+# Path: bindings/devices/DEVICE/zones/ZONE/
+# Title: Zone binding ip/filter/prerouting/filter
+# Family: ip
+# Type: filter
+# Hook: prerouting
+# Priority: -10 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: ip_filter
+# Chain: to
+# Called by: bindings/devices/DEVICE/zones/subzones-ip-filter-prerouting_filter.table_block
+# Description: 
 # this is the part where it goes to rule-making
-
 # zone-specific redirect
 # filter_ip table
 #    filter_ip_prerouting_filter_DEVICE base chain
         # anything ip-specific here?
         # Blackholing some private-net
-
+#
         include "bindings/devices/DEVICE/zones/ZONE/rules/ip-filter-prerouting_filter*/*.rule"
+

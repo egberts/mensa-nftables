@@ -1,2 +1,17 @@
-
+#
+# File: 011-counter-after-conntrack-established-related.rule
+# Path: bindings/zones/rules/inet-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 counter comment "Count packets remaining after established/related connection acceptance"
+

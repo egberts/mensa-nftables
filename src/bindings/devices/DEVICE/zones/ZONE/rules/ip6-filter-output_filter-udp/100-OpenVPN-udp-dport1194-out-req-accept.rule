@@ -1,5 +1,17 @@
 #
 # File: 100-OpenVPN-udp-dport1194-out-req-accept.rule
-# Title: Allow local OpenVPN client request to remote OpenVPN server
-
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp dport 1194 counter accept comment "local-to-remote OpenVPN/UDP/1194 request"
+

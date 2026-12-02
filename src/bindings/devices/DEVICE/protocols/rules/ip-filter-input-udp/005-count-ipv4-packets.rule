@@ -1,0 +1,18 @@
+#
+# File: 005-count-ipv4-packets.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: Diagnostic
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+# Direction: Server
+#
+meta nfproto ipv4 counter comment "Diagnostic: count IPv4 packets"
+

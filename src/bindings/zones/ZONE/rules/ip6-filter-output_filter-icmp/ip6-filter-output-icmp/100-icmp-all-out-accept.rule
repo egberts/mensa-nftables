@@ -1,8 +1,17 @@
 #
 # File: 100-icmp-all-out-accept.rule
+# Path: bindings/zones/ZONE/rules/ip6-filter-output_filter-icmp/ip6-filter-output-icmp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow any outbound ICMP
-# Description:
-#
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # CMPv4 Type and Code reference
 # Type	Code	Description
 # 0	0	Echo Reply
@@ -39,5 +48,5 @@
 # 17	0	Address Mask Request (Deprecated)
 # 18	0	Address Mask Reply (Deprecated)
 #
-
         meta l4proto icmp counter accept comment "local-to-remote ICMP/IP (ping)"
+

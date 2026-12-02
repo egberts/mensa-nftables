@@ -1,22 +1,21 @@
 #
-# File:     devices-bridge-filter-prerouting_dstnat.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having bridge/filter/prerouting
-# Family:   bridge
-# Type:     filter
-# Hook:     prerouting
-# Priority: -310 (dstnat(-300) - 10)
-# Policy:   DROP
-# Table:    bridge_filter
-# Chain:    bridge_filter_prerouting_dstnat
-# Called by: hooks/hook-prerouting/base-bridge-filter-prerouting.base_chain
-# Description:
-#
+# File: devices-bridge-filter-prerouting_dstnat.table_block
+# Path: bindings/devices/
+# Title: Register devices bridge/nat/prerouting/dstnat
+# Family: bridge
+# Type: nat
+# Hook: prerouting
+# Priority: -310 (dstnat - 10)
+# Policy: DROP
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_prerouting_dstnat
+# Called by: bindings/binding-bridge-filter-prerouting.table_block, hooks/hook-prerouting/base-bridge-filter-prerouting_dstnat.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for prerouting hook, bridge family, filter chain-type.
+#
     map map_dispatch_bridge_filter_prerouting_dstnat_devices {
         typeof iif : verdict
     }

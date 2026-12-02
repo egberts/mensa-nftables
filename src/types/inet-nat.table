@@ -1,0 +1,25 @@
+#
+# File: inet-nat.table
+# Path: types/
+# Title: Table inet/nat
+# Family: inet
+# Type: nat
+# Hook: *
+# Priority: N/A
+# Policy: *
+# Zone: *
+# Table: inet_nat
+# Chain: and
+# Called by: nftables.nft
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+#
+table inet inet_nat {
+
+    include "./hooks/hook-prerouting/base-inet-nat-prerouting*.base_chain";
+    include "./hooks/hook-input/base-inet-nat-input*.base_chain";  # tested
+    include "./hooks/hook-output/base-inet-nat-output*.base_chain";  # tested
+    include "./hooks/hook-postrouting/base-inet-nat-postrouting*.base_chain";
+}
+

@@ -1,2 +1,17 @@
-
+#
+# File: 005-count-tcp-packets.rule
+# Path: bindings/zones/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 meta l4proto tcp counter comment "Diagnostic: count TCP packets"
+

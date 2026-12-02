@@ -1,16 +1,17 @@
-# File:     zone-arp-filter-input.chain_block
-# Path:     bindings/zones/ZONE/
-# Title:    Bindings for a specific zone having arp family, filter chain-type, and input hook
-# Family:   arp
-# Table:    filter_arp
-# Chain:    arp_filter_input
-# Type:     filter
-# Hook:     input
-# Priority: -5 (filter(0)-5)
-# Policy:   *
-# Zone:     ZONE
-# Called by: bindings/bindings/binding-arp-filter-input.chain
-# Description:
+#
+# File: zone-arp-filter-input.chain_block
+# Path: bindings/zones/ZONE/
+# Title: Zone binding arp/filter/input/filter
+# Family: arp
+# Type: filter
+# Hook: input
+# Priority: -5 (filter - 5)
+# Policy: *
+# Zone: ZONE
+# Table: arp_filter
+# Chain: arp_filter_input
+# Called by: bindings/binding-arp-filter-input.table_block
+# Description: 
 #
     } # closed arp_filter_input (pop-up to chain declaration level)
 
@@ -27,3 +28,4 @@
         jump arp_filter_input_zones
 
     # chain delimiter intentionally left open (still in arp_filter_input chain; part of binding strategy)
+

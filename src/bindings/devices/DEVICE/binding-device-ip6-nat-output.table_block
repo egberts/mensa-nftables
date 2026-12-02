@@ -1,19 +1,20 @@
-# File:     bindings-device-ip6t-nat-output.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for ip6t/nat/output base chain
-# Family:   ip6t
-# Type:     nat
-# Hook:     output
-# Device:   DEVICE
-# Priority: +10 (nat(0)+10)
-# Policy:   DROP
-# Table:    nat_ip6t
-# Chain:    nat_ip6t_output
-# Called by: binding/devices/DEVICE/device-ip6t-nat-output.chain_block
-# Description:
 #
-
+# File: binding-device-ip6-nat-output.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding ip6/nat/output/+10
+# Family: ip6
+# Type: nat
+# Hook: output
+# Priority: +10 (nat(0)+10)
+# Policy: DROP
+# Zone: *
+# Device: DEVICE
+# Table: nat_ip6t
+# Chain: ip6t_nat_output_DEVICE
+# Called by: bindings/devices/devices-ip6-nat-output.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_ip6t_nat_output_devices {
         typeof oif : verdict
         elements = {

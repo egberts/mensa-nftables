@@ -1,0 +1,17 @@
+#
+# File: 900-NetBIOS-udp-sports139-out-reply-DROP.rule
+# Path: template-rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: DENY local NetBIOS server reply to remote NetBIOS client
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp sport { 137, 138, 139, 445 } counter drop comment "local-to-remote NetBIOS/UDP/139,445 reply"
+

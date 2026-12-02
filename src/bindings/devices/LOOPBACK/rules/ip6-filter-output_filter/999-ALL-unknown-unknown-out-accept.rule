@@ -1,8 +1,17 @@
 #
-# File: 100-icmp-all-out-accept.rule
+# File: 999-ALL-unknown-unknown-out-accept.rule
+# Path: bindings/devices/LOOPBACK/rules/ip6-filter-output_filter/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow any outbound ICMP
-# Description:
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 #
-
         counter accept comment "local-to-remote LOOPBACK/ip6/filter/output/filter(0)/*"
 

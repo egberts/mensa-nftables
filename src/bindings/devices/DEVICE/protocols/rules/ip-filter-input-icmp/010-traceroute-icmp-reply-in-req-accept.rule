@@ -1,0 +1,21 @@
+#
+# File: 010-traceroute-icmp-reply-in-req-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip-filter-input-icmp/
+# Title: Rule
+# Family: *
+# Type: route
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+# Inbound ICMP Time Exceeded response to outbound traceroute
+#
+icmp type time-exceeded accept comment "remote-to-local outbound traceroute ICMP exceeded response"
+
+# Inbound ICMP Destination Unreachable response to outbound traceroute
+icmp type destination-unreachable accept comment "remote-to-local outbound traceroute ICMP unreachable"
+

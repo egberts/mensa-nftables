@@ -1,9 +1,17 @@
-# File: 020-ssh-tcp-sport22-in-reply-drop.rule
-# Title: Drop remote SSH server reply to local SSH client
+#
+# File: 020-ssh-tcp-sport22-in-reply-DROP.rule
+# Path: template-rules/bridge-filter-input/
+# Title: Rule bridge/filter/input/filter
 # Family: bridge
 # Type: filter
 # Hook: input
-# Priority: filter(-200)
-
+# Priority: filter
+# Policy: *
+# Zone: *
+# Table: bridge_filter
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 22 counter log prefix "DROP bridge/filter/input: outbound SSH attempted" drop comment "remote-to-local SSH/TCP/22 reply"
 

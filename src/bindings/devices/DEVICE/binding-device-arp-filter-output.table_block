@@ -1,19 +1,20 @@
-# File:     bindings-device-arp-filter-output.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for arp/filter/output base chain
-# Family:   arp
-# Table:    filter_arp
-# Chain:    filter_arp_output
-# Type:     filter
-# Hook:     output
-# Device:   DEVICE
-# Priority: *
-# Policy:   *
-# Called by: binding/devices/DEVICE/device-arp-filter-output.chain_block
-# Description:
 #
-
+# File: binding-device-arp-filter-output.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding arp/filter/output
+# Family: arp
+# Type: filter
+# Hook: output
+# Priority: *
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: arp_filter
+# Chain: arp_filter_output_DEVICE
+# Called by: bindings/devices/devices-arp-filter-output.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_arp_filter_output_DEVICE {
         typeof oif : verdict
         elements = {

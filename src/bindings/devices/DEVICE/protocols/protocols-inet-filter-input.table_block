@@ -1,19 +1,19 @@
 #
-# File:     protocols-inet-filter-input.table_block
-# Path:     src/bindings/devices/DEVICE/protocols
-# Title:
-# Family:   inet
-# Type:     filter
-# Hook:     input
+# File: protocols-inet-filter-input.table_block
+# Path: bindings/devices/DEVICE/protocols/
+# Title: Protocol dispatch inet/filter/input/-11
+# Family: inet
+# Type: filter
+# Hook: input
 # Priority: -11
-# Policy:   accept
-# Table:    inet_filter
-# Chain:    inet_filter_input_DEVICE
-# Called by: src/bindings/devices/DEVICE/bindings-device-inet-filter-input.table_block
-# Description:
-
-
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_input_DEVICE
+# Called by: TBD
+# Description: 
     # Pre-declare a protocol-to-device dispatcher for input hook, inet family, filter chain-type.
+#
     map map_dispatch_inet_filter_input_DEVICE_protocols {
         type inet_proto : verdict
     }
@@ -26,4 +26,5 @@
     }
 
     # Register all protocols for this specific inet_filter_input device
-    include "bindings/devices/DEVICE/protocols/*proto-inet-filter-input-*.table_block"
+    include "bindings/devices/DEVICE/protocols/proto-inet-filter-input-*.table_block"
+

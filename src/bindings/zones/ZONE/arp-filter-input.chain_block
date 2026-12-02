@@ -1,24 +1,22 @@
-# File:     arp-filter-input.chain
-# Path:     bindings/zones/ZONE/
-# Title:    Regular chain for ZONE zone arp-family TCP packets in input hook
-# Family:   arp
-# Table:    *
-# Chain:    arp_filter_input
-# Type:     filter
-# Hook:     input
-# Priority: filter(0)
-# Policy:   DROP
-# Zone:     ZONE
-# Called by: bindings/devices/DEVICE/zones/zone-arp-filter-input.table_block
-# Description:
 #
-
+# File: arp-filter-input.chain_block
+# Path: bindings/zones/ZONE/
+# Title: Chain block arp/filter/input/filter
+# Family: arp
+# Type: filter
+# Hook: input
+# Priority: filter
+# Policy: DROP
+# Zone: ZONE
+# Table: arp_filter
+# Chain: arp_filter_input_ZONE
+# Called by: bindings/devices/DEVICE/zones/ZONE/zone-arp-filter-input.chain_block
+# Description: 
 # no L7 protocol in ARP, not even L4-protocol, straight mapping
-
+#
     chain arp_filter_input_ZONE {
 
         include "bindings/zones/ZONE/rules/arp-filter-input/*.rule"
 
     }
-
 

@@ -1,5 +1,17 @@
 #
 # File: 810-customDNSixfr-tcp-sport345-out-reply-accept.rule
-# Title: Allow local private DNS server IXFR-reply to remote public DNS server
-
+# Path: bindings/devices/DEVICE/rules/ip6-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 345 counter accept comment "local-to-remote DNS-IXFR/TCP/345 reply"
+

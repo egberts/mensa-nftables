@@ -1,4 +1,19 @@
-
+#
+# File: 046-Bittorrent-server.rule
+# Path: bindings/zones/rules/inet-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # BitTorrent services (optional).
 # tcp dport { $TORRENT_PORT_LAN, $TORRENT_PORT_WAN, $TRACKER_TORRENT_PORT_WAN } ct state new counter accept comment "Allow inbound BitTorrent TCP connections"
 # udp dport { $TORRENT_PORT_LAN, $TORRENT_PORT_WAN, $TRACKER_TORRENT_PORT_WAN } counter accept comment "Allow inbound BitTorrent UDP traffic"
+#
+

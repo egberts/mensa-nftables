@@ -1,26 +1,24 @@
-# File:     binding-device-netdev-filter-ingress.base_chain
-# Path:     bindings/devices/DEVICE/
-# Title:    Base chain to a specific network interface device to the family/type/hook
-# Family:   netdev
-# Table:    filter_netdev
-# Chain:    filter_netdev_ingress_DEVICE
-# Type:     filter
-# Hook:     ingress
-# Priority: -310 (filter(0)-310)
-# Policy:   *
+#
+# File: binding-device-netdev-filter-ingress.base_chain
+# Path: bindings/devices/DEVICE/
+# Title: Base chain netdev/filter/ingress/raw
+# Family: netdev
+# Type: filter
+# Hook: ingress
+# Priority: -310 (raw - 10)
+# Policy: accept
+# Zone: *
+# Table: netdev_filter
+# Chain: netdev_filter_ingress_DEVICE
 # Called by: hooks/hook-ingress/base-netdev-filter-ingress.table_block
-# Description:
-#
+# Description: 
 #     The device name must identify an existing network interface.
-#
 #     'netdev' is no longer automatically necessary just because
 #     early ingress filtering is available in 'inet' family.
 #     'netdev' remains useful for interface-specific processing, egress
 #     processing and non-IP Ethernet traffic.
-#
-
 # table netdev_filter
-
+#
     chain netdev_filter_ingress_DEVICE {
         type filter hook ingress device $DEVICE_INTF_DEV priority -310; policy accept;
 

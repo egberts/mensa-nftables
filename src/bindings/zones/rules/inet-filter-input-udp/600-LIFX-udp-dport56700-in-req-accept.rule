@@ -1,7 +1,18 @@
 #
 # File: 600-LIFX-udp-dport56700-in-req-accept.rule
+# Path: bindings/zones/rules/inet-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow remote LIFX client request to local LIFX server
-# Description:
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 #  LIFX LAN protocol used by WiFi lightbulbs (and Alexa Echo devices probing for it)
-
+#
 udp dport 56700 counter accept comment "remote-to-local LIFX/UDP/56700 request"
+

@@ -1,5 +1,19 @@
-
-
+#
+# File: 200-icmp-request-in-req.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-input-icmp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # INPUT: accept incoming ping requests
+#
 icmp type echo-request counter accept comment "inbound ICMP/IP (ping) request"
 icmpv6 type echo-request counter accept comment "inbound ICMPv6/IP (ping) request"
+

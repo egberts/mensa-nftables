@@ -1,0 +1,36 @@
+#
+# File: devices-inet-filter-input_filter.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/filter/input/filter
+# Family: inet
+# Type: filter
+# Hook: input
+# Priority: -11 (filter - 11)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_input
+# Called by: bindings/binding-inet-filter-input_filter.table_block
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+    # Pre-declare an interface-to-chain dispatcher for input hook, inet family, filter chain-type.
+#
+    map map_dispatch_inet_filter_input_filter_devices {
+        typeof iif : verdict
+    }
+
+    # Insert the jump lookup
+    chain inet_filter_input_filter {
+        counter comment "device inbound inet/filter/input/filter(0)"
+        iif vmap @map_dispatch_inet_filter_input_filter_devices
+        counter comment "device inbound inet/filter/input/filter(0), post dispatch"
+    }
+
+    # Register all inet_filter_input devices
+    include "bindings/devices/*/binding-device-inet-filter-input_filter.table_block"
+
+    chain inet_filter_input {
+        counter comment "device inbound inet/filter/input/filter(0)"
+    }
+

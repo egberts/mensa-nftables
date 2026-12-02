@@ -1,21 +1,21 @@
-# File:     base-bridge-filter-input.base_chain
-# Path:     hooks/hook-input/
-# Title:    Base chain for the input hook (bridge family, filter type)
-# Family:   bridge
-# Table:    *
-# Chain:    bridge_filter_input
-# Type:     filter
-# Hook:     input
-# Priority: -210
-# Policy:   accept
-# Called by: types/filter-bridge.table
-# Description:
 #
+# File: base-bridge-filter-input.base_chain
+# Path: hooks/hook-input/
+# Title: Base chain bridge/filter/input/filter
+# Family: bridge
+# Type: filter
+# Hook: input
+# Priority: -210 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_input
+# Called by: types/filter-bridge.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain bridge_filter_input {
         type filter hook input priority -210; policy accept;
         counter comment "inbound bridge/filter/input"

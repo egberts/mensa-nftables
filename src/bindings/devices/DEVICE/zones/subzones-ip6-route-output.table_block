@@ -1,19 +1,20 @@
 #
 # File: subzones-ip6-route-output.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip6/route/output
+# Title: Include subzones ip6/route/output/filter
 # Family: ip6
 # Type: route
 # Hook: output
-# Device: DEVICE
-# Priority: +10 (filter(0)+10)
+# Priority: +10 (filter + 10)
 # Policy: accept
-# Table: route_ip6
+# Zone: *
+# Device: DEVICE
+# Table: ip6_route
 # Chain: ip6_route_output_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-ip6-route-output.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip6_route_output_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -25,3 +26,4 @@
     chain ip6_route_output_DEVICE {
         jump dispatcher_ip6_route_output_DEVICE_ZONE
     }
+

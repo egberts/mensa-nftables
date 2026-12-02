@@ -1,0 +1,17 @@
+#
+# File: 032-DNS-udp-sport53-in-reply-accept.rule
+# Path: template-rules/ip6-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: Allow remote DNS server reply to local DNS client
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp sport 53 counter accept comment "remote-to-local DNS/UDP/53 reply"
+

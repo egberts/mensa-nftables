@@ -1,5 +1,17 @@
 #
 # File: 020-NTP-udp-dport123-out-req-accept.rule
-# Title: Allow local NTP client request to remote NTP server
-
+# Path: bindings/devices/DEVICE/rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp dport 123 notrack counter accept comment "local-to-remote NTP/UDP/123 request"
+

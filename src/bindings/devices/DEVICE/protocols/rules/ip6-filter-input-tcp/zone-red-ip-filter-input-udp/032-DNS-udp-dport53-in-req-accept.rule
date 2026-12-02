@@ -1,0 +1,17 @@
+#
+# File: 032-DNS-udp-dport53-in-req-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip6-filter-input-tcp/zone-red-ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: Allow remote DNS client request to local DNS server
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp dport 53 counter accept comment "remote-to-local DNS/UDP/53 request"
+

@@ -1,0 +1,17 @@
+#
+# File: 041-SMTPsubmission-tcp-sport587-in-reply-accept.rule
+# Path: template-rules/ip6-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp sport 587 counter accept comment "remote-to-local Submission/TCP/587 reply"
+

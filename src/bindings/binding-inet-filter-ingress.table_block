@@ -1,28 +1,26 @@
 #
-# File:     binding-inet-filter-ingress.table_block
-# Path:     bindings/
-# Title:    Binding of ingress hook of inet family, filter chain-type, to both by-zone and by-device
-# Family:   inet
-# Type:     filter
-# Hook:     ingress
-# Priority: -10 (filter(0)-10)
-# Policy:   DROP
-# Zone:     *
-# Table:    filter_inet
-# Chain:    inet_filter_ingress
-# Called by: hooks/hook-ingress/base-inet-filter-ingress.base_chain
-# Description:
-#
-
+# File: binding-inet-filter-ingress.table_block
+# Path: bindings/
+# Title: Binding inet/filter/ingress/filter
+# Family: inet
+# Type: filter
+# Hook: ingress
+# Priority: -10 (filter - 10)
+# Policy: DROP
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_ingress
+# Called by: hooks/hook-ingress/base-inet-filter-ingress.table_block
+# Description: 
 # filter_inet table
 #    inet_filter_ingress base chain
-
+#
     error "I got here for ARP retest"
 
     include "bindings/devices/devices-inet-filter-ingress*.table_block"
 
     # Declare an interface-to-chain dispatcher for ingress hook, inet family, filter chain-type.
-    map map_dispatch_inet_filter_ingress_interface {
+    map map_dispatch_inet_filter_ingress_devices {
         typeof iif : verdict
     }
 

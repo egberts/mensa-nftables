@@ -1,18 +1,20 @@
 #
 # File: subzones-bridge-filter-output_out.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for bridge/filter/output
+# Title: Include subzones bridge/filter/output/out
 # Family: bridge
 # Type: filter
 # Hook: output
+# Priority: +110 (out + 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: +110 (out(100)+10)
-# Table: filter_bridge
+# Table: bridge_filter
 # Chain: bridge_filter_output_out_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-bridge-filter-output_out.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_bridge_filter_output_out_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain bridge_filter_output_out_DEVICE {
         jump dispatcher_bridge_filter_output_out_DEVICE_ZONE
     }
+

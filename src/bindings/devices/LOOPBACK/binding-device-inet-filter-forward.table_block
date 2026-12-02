@@ -1,38 +1,39 @@
-# File:     bindings-device-inet-filter-forward.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for inet/filter/forward base chain
-# Family:   inet
-# Type:     filter
-# Hook:     forward
-# Device:   DEVICE
-# Priority: -10 (filter(0)-10)
-# Policy:   DROP
-# Table:    filter_inet
-# Chain:    filter_inet_forward
-# Called by: binding/devices/DEVICE/device-inet-filter-forward.chain_block
-# Description:
 #
-
+# File: binding-device-inet-filter-forward.table_block
+# Path: bindings/devices/LOOPBACK/
+# Title: Device binding inet/filter/forward/filter
+# Family: inet
+# Type: filter
+# Hook: forward
+# Priority: -10 (filter - 10)
+# Policy: DROP
+# Zone: *
+# Device: LOOPBACK
+# Table: inet_filter
+# Chain: inet_filter_forward_LOOPBACK
+# Called by: bindings/devices/devices-inet-filter-forward.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_inet_filter_forward_devices {
         typeof iif : verdict
         elements = {
             # use goto, this is the final descendance
-            $DEVICE_INTF_DEV : goto inet_filter_forward_DEVICE,
+            $LOOPBACK_INTF_DEV : goto inet_filter_forward_LOOPBACK,
         }
     }
 
-    chain inet_filter_forward_DEVICE {
-        counter comment "BEGIN inbound DEVICE inet/filter/forward"
+    chain inet_filter_forward_LOOPBACK {
+        counter comment "BEGIN inbound LOOPBACK inet/filter/forward"
 
-        # DEVICE: Include rules strictly for all sub-zones/sub-devices having inet/filter/forward regular chain
-        include "bindings/devices/DEVICE/rules/inet-filter-forward*/*.rule"
+        # LOOPBACK: Include rules strictly for all sub-zones/sub-devices having inet/filter/forward regular chain
+        include "bindings/devices/LOOPBACK/rules/inet-filter-forward*/*.rule"
     }
     # Split the chain so that other chains can be created (ie., dispatcher regular chain)
 
-    # No DEVICE/ZONE support here.
+    # No LOOPBACK/ZONE support here.
 
-    chain inet_filter_forward_DEVICE {
-        counter comment "End inbound DEVICE inet/filter/forward"
+    chain inet_filter_forward_LOOPBACK {
+        counter comment "End inbound LOOPBACK inet/filter/forward"
     }
 

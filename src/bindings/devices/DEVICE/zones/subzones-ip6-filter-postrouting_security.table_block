@@ -1,18 +1,20 @@
 #
 # File: subzones-ip6-filter-postrouting_security.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip6/filter/postrouting
+# Title: Include subzones ip6/filter/postrouting/srcnat
 # Family: ip6
 # Type: filter
 # Hook: postrouting
+# Priority: +110 (srcnat + 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: +110 (srcnat(100)+10)
-# Table: filter_ip6
+# Table: ip6_filter
 # Chain: ip6_filter_postrouting_security_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-ip6-filter-postrouting_security.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip6_filter_postrouting_security_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain ip6_filter_postrouting_security_DEVICE {
         jump dispatcher_ip6_filter_postrouting_security_DEVICE_ZONE
     }
+

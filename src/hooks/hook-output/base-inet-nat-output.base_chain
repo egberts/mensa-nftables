@@ -1,21 +1,21 @@
-# File:     base-inet-nat-output.base_chain
-# Path:     hooks/hook-output/
-# Title:    Base chain for the output hook (inet family, nat type)
-# Family:   inet
-# Type:     nat
-# Hook:     output
-# Priority: -11
-# Policy:   accept
-# Table:    inet_nat
-# Chain:    inet_nat_output
-# Called by: types/nat-inet.table
-# Description:
 #
+# File: base-inet-nat-output.base_chain
+# Path: hooks/hook-output/
+# Title: Base chain inet/nat/output/filter
+# Family: inet
+# Type: nat
+# Hook: output
+# Priority: -11 (filter - 11)
+# Policy: accept
+# Zone: *
+# Table: inet_nat
+# Chain: inet_nat_output
+# Called by: types/nat-inet.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain inet_nat_output {
         type nat hook output priority -11; policy accept;
         counter comment "inbound inet/nat/output"
@@ -31,3 +31,4 @@
     chain inet_nat_output {
         counter comment "inbound inet/nat/output"
     }
+

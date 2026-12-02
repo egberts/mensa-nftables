@@ -1,25 +1,23 @@
-# File:     base-bridge-filter-postrouting_filter.base_chain
-# Path:     hooks/hook-postrouting/
-# Title:    Base chain for the postrouting hook (bridge family, filter type) at priority srcnat(300)
-# Family:   bridge
-# Type:     filter
-# Hook:     postrouting
-# Priority: 310
-# Policy:   accept
-# Table:    *
-# Chain:    bridge_filter_postrouting
-# Called by: types/filter-bridge.table
-# Description:
 #
+# File: base-bridge-filter-postrouting_filter.base_chain
+# Path: hooks/hook-postrouting/
+# Title: Base chain bridge/filter/postrouting/srcnat
+# Family: bridge
+# Type: filter
+# Hook: postrouting
+# Priority: 310 (srcnat + 10)
+# Policy: accept
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_postrouting_filter
+# Called by: types/filter-bridge.table
+# Description: 
 #    Layer-2 filtering before the FDB (forwarding database) decision.                                                               #      - ether type, ether saddr/daddr, vlan tags, meta iif/iifname,                                                                #            meta ibrname                                                                                                           #      - meta broute set 1 (to force the packet up to the IP stack;                                                                 #            the modern replacement for ebtables BROUTING)                                                                          #      - Limited L3/L4 matching is possible (ip/ip6/tcp/udp after ether
 #            type), but the primary purpose is L2
-#
-#
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain bridge_filter_postrouting_filter {
         type filter hook postrouting priority 310; policy accept;
 

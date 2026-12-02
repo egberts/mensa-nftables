@@ -1,22 +1,21 @@
 #
-# File:     devices-ip6-filter-prerouting_raw.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having ip6/filter/prerouting
-# Family:   ip6
-# Type:     filter
-# Hook:     prerouting
-# Priority: -310 (raw(-300) - 10)
-# Policy:   accept
-# Table:    ip6_filter
-# Chain:    ip6_filter_prerouting_raw
+# File: devices-ip6-filter-prerouting_raw.table_block
+# Path: bindings/devices/
+# Title: Register devices ip6/filter/prerouting/raw
+# Family: ip6
+# Type: filter
+# Hook: prerouting
+# Priority: -310 (raw - 10)
+# Policy: accept
+# Zone: *
+# Table: ip6_filter
+# Chain: ip6_filter_prerouting_raw
 # Called by: hooks/hook-prerouting/base-ip6-filter-prerouting_raw.base_chain
-# Description:
-#
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for prerouting hook, ip6 family, filter chain-type.
+#
     map map_dispatch_ip6_filter_prerouting_raw_devices {
         typeof iif : verdict
     }

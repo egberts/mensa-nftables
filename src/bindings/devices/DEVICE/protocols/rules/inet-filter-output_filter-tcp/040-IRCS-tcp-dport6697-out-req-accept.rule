@@ -1,0 +1,17 @@
+#
+# File: 040-IRCS-tcp-dport6697-out-req-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/inet-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp dport 6697 counter accept comment "local-to-remote IRCS/TCP/6697 request"
+

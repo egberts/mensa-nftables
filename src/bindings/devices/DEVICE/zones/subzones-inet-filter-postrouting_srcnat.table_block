@@ -1,18 +1,20 @@
 #
 # File: subzones-inet-filter-postrouting_srcnat.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for inet/filter/postrouting
+# Title: Include subzones inet/nat/postrouting/srcnat
 # Family: inet
-# Type: filter
+# Type: nat
 # Hook: postrouting
+# Priority: +110 (srcnat + 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: +110 (srcnat(100)+10)
-# Table: filter_inet
+# Table: inet_filter
 # Chain: inet_filter_postrouting_srcnat_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-inet-filter-postrouting_srcnat.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_inet_filter_postrouting_srcnat_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain inet_filter_postrouting_srcnat_DEVICE {
         jump dispatcher_inet_filter_postrouting_srcnat_DEVICE_ZONE
     }
+

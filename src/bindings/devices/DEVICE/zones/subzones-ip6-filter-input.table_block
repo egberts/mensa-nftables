@@ -1,18 +1,20 @@
 #
 # File: subzones-ip6-filter-input.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip6/filter/input
+# Title: Include subzones ip6/filter/input/filter
 # Family: ip6
 # Type: filter
 # Hook: input
+# Priority: -10 (filter - 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: -10 (filter(0)-10)
-# Table: filter_ip6
+# Table: ip6_filter
 # Chain: ip6_filter_input_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-ip6-filter-input.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip6_filter_input_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)

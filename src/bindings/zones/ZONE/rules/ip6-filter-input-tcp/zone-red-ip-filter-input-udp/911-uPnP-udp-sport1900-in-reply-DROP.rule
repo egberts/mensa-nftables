@@ -1,5 +1,17 @@
 #
-# File: 911-uPnP-udp-dport1900-in-reply-DROP.rule
-# Title: Allow remote uPnP client reply to local uPnP server multicast
-
+# File: 911-uPnP-udp-sport1900-in-reply-DROP.rule
+# Path: bindings/zones/ZONE/rules/ip6-filter-input-tcp/zone-red-ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp sport 1900 counter drop comment "remote-to-local uPnP/UDP/1900 client reply"
+

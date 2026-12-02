@@ -1,24 +1,23 @@
 #
-# File:     zone-ip-filter-postrouting_security.chain_block
-# Path:     bindings/devices/DEVICE/zones/ZONE
-# Title:    Base chain to a specific network interface device to the family/type/hook
-# Family:   ip
-# Type:     filter
-# Hook:     postrouting
-# Priority: +60 (security(50)+10)
-# Policy:   accept
-# Table:    filter_ip
-# Chain:    filter_ip_postrouting_security_DEVICE
-# Called by: hooks/hook-postrouting/base-ip-filter-postrouting_security.table_block
-# Description:
-#
-
+# File: zone-ip-filter-postrouting_security.chain_block
+# Path: bindings/devices/DEVICE/zones/ZONE/
+# Title: Zone binding ip/filter/postrouting/security
+# Family: ip
+# Type: filter
+# Hook: postrouting
+# Priority: +60 (security + 10)
+# Policy: accept
+# Zone: *
+# Table: ip_filter
+# Chain: to
+# Called by: bindings/devices/DEVICE/zones/subzones-ip-filter-postrouting_security.table_block, hooks/hook-postrouting/base-ip-filter-postrouting_security.base_chain
+# Description: 
 # this is the part where it goes to rule-making
-
 # zone-specific redirect
 # filter_ip table
 #    filter_ip_postrouting_security_DEVICE base chain
         # anything ip-specific here?
         # Blackholing some private-net
-
+#
         include "bindings/devices/DEVICE/zones/ZONE/rules/ip-filter-postrouting_security*/*.rule"
+

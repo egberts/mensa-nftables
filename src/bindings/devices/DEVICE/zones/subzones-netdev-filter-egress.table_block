@@ -1,19 +1,20 @@
 #
 # File: subzones-netdev-filter-egress.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for netdev/filter/egress
+# Title: Include subzones netdev/filter/egress/-10
 # Family: netdev
 # Type: filter
 # Hook: egress
-# Device: DEVICE
 # Priority: -10
 # Policy: accept
-# Table: filter_netdev
+# Zone: *
+# Device: DEVICE
+# Table: netdev_filter
 # Chain: netdev_filter_egress_DEVICE
-# Called by: bindings/devices/DEVICE/binding-device-bridge-filter-egress.table_block
-#
-
+# Called by: TBD
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_netdev_filter_egress_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -25,3 +26,4 @@
     chain netdev_filter_egress_DEVICE {
         jump dispatcher_netdev_filter_egress_DEVICE_ZONE
     }
+

@@ -1,8 +1,17 @@
 #
-# File: 200-icmp-request-out-req-accept.rule
+# File: 800-icmp-request-in-reply.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-output_filter-icmp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow any outbound ICMP
-# Description:
-#
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # CMPv4 Type and Code reference
 # Type	Code	Description
 # 0	0	Echo Reply
@@ -38,9 +47,8 @@
 # 14	0	Timestamp Reply (Deprecated)
 # 17	0	Address Mask Request (Deprecated)
 # 18	0	Address Mask Reply (Deprecated)
-#
-
-
 # OUTPUT: allow replies to incoming ping requests
+#
 icmp type echo-reply counter log prefix "test reply" accept comment "local-to-remote ICMP/IP (ping) reply"
 icmpv6 type echo-reply counter log prefix "test reply" accept comment "local-to-remote ICMPv6/IP (ping) reply"
+

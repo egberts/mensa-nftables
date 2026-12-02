@@ -1,9 +1,19 @@
 #
 # File: 400-AlexaEchoSTUN-tcp-dport3478-out-req-accept.rule
+# Path: bindings/zones/rules/inet-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow local Alexa Echo client request to remote Alexa Echo server
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # Description
 #     Useful for exterior router zone
-#
 #     Amazon documentation identifies several ports associated with Alexa services:
 #     Port	Protocol	Associated function
 #     123	UDP	NTP/time synchronization
@@ -15,5 +25,6 @@
 #     33434	TCP/UDP	Alexa service connectivity
 #     40317	TCP/UDP	Alexa service connectivity
 #     49317	TCP/UDP	Alexa service connectivity
-
+#
 tcp dport 3478 counter accept comment "local-to-remote AlexaSTUN/TCP/3478 request"
+

@@ -1,24 +1,23 @@
 #
-# File:     zone-ip-filter-output_out.chain_block
-# Path:     bindings/devices/DEVICE/zones/ZONE
-# Title:    Base chain to a specific network interface device to the family/type/hook
-# Family:   ip
-# Type:     filter
-# Hook:     output
-# Priority: +110 (out(100)+10)
-# Policy:   accept
-# Table:    filter_ip
-# Chain:    filter_ip_output_out_DEVICE
-# Called by: hooks/hook-output/base-ip-filter-output_out.table_block
-# Description:
-#
-
+# File: zone-ip-filter-output_out.chain_block
+# Path: bindings/devices/DEVICE/zones/ZONE/
+# Title: Zone binding ip/filter/output/out
+# Family: ip
+# Type: filter
+# Hook: output
+# Priority: +110 (out + 10)
+# Policy: accept
+# Zone: *
+# Table: ip_filter
+# Chain: to
+# Called by: TBD
+# Description: 
 # this is the part where it goes to rule-making
-
 # zone-specific redirect
 # filter_ip table
 #    filter_ip_output__outDEVICE base chain
         # anything ip-specific here?
         # Blackholing some private-net
-
+#
         include "bindings/devices/DEVICE/zones/ZONE/rules/ip-filter-output_out*/*.rule"
+

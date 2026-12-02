@@ -1,0 +1,17 @@
+#
+# File: 030-http-udp-dport80-in-req-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip6-filter-input-tcp/zone-red-ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp dport 80 counter accept comment "remote-to-local HTTP/UDP/80 request"
+

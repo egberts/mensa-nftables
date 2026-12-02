@@ -1,5 +1,17 @@
-
-# File: 045-TORbridge-tcp-sport433-in-reply-accept.rule
-# Title: Allow remote TORbridge server reply to local TORbridge client
-
+#
+# File: 045-TORbridge-tcp-sport443-in-reply-accept.rule
+# Path: bindings/zones/rules/inet-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 443 counter accept comment "remote-to-local TORbridge/TCP?443 reply"
+

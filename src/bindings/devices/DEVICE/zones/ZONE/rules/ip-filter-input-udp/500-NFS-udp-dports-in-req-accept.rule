@@ -1,7 +1,19 @@
 #
-# File: 500-NFS-udp-sports-in-request-accept.rule
+# File: 500-NFS-udp-dports-in-req-accept.rule
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/ip-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow remote DNS client request to local NFS server
-
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp sport 111 counter accept comment "remote-to-local NFSportmapper/UDP/111 request"
 udp sport 2049 counter accept comment "remote-to-local NFS/UDP/2049 request"
 udp sport 20048 counter accept comment "remote-to-local NFSmountd/UDP/20048 request"
+

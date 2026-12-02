@@ -1,2 +1,17 @@
-
+#
+# File: 005-count-udp-packets.rule
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 meta l4proto udp counter comment "Diagnostic: count UDP packets"
+

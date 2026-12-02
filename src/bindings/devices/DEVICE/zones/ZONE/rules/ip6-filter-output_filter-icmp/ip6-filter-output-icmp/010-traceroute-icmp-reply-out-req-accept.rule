@@ -1,10 +1,21 @@
 #
 # File: 010-traceroute-icmp-reply-out-req-accept.rule
-# Title: Allow local traceroute send ICMP back to remote traceroute initiator
-
-
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/ip6-filter-output_filter-icmp/ip6-filter-output-icmp/
+# Title: Rule
+# Family: *
+# Type: route
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # Outbound ICMP Time Exceeded response to inbound traceroute
-icmp type time-exceeded accept comment "local-to-remote inbound traceroute iCMP exceeded response"
+#
+icmp type time-exceeded counter accept comment "local-to-remote inbound traceroute iCMP exceeded response"
 
 # Outbound ICMP Destination Unreachable response to inbound traceroute
-icmp type destination-unreachable accept comment "local-to-remote inbound traceroute ICMP unreachable"
+icmp type destination-unreachable counter accept comment "local-to-remote inbound traceroute ICMP unreachable"
+

@@ -1,23 +1,24 @@
-# File:     base-inet-filter-output_filter.base_chain
-# Path:     hooks/hook-output/
-# Title:    Base chain for the output hook (inet family, filter type) for filter(0) priority
-# Family:   inet
-# Type:     filter
-# Hook:     output
-# Priority: -11
-# Policy:   DROP
-# Table:    inet_filter
-# Chain:    inet_filter_output_filter
-# Called by: types/filter-inet.table
-# Description:
 #
+# File: base-inet-filter-output_filter.base_chain
+# Path: hooks/hook-output/
+# Title: Base chain inet/filter/output/filter
+# Family: inet
+# Type: filter
+# Hook: output
+# Priority: -11 (filter - 11)
+# Policy: drop
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_output_filter
+# Called by: types/filter-inet.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain inet_filter_output_filter {
         type filter hook output priority -11; policy drop;
+
         counter comment "inbound inet/filter/output_filter"
     }
 
@@ -33,3 +34,4 @@
         # TODO Add 'limit 5/s' here
         log prefix "DROP inet/filter/output_filter unknown ZONE: " drop
     }
+

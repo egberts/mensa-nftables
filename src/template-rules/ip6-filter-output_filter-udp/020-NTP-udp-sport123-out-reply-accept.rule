@@ -1,6 +1,17 @@
 #
 # File: 020-NTP-udp-sport123-out-reply-accept.rule
-# Title: Allow local NTP server reply to remote NTP client
-
+# Path: template-rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp sport 123 notrack counter accept comment "local-to-remote NTP/UDP/123 reply"
 

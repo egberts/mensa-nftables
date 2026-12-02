@@ -1,5 +1,17 @@
 #
 # File: 800-NetBIOS-tcp-sport631-out-reply-DROP.rule
-# Title: DENY local NetBIOS server reply to remote NetBIOS client
-
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport { 139, 445 } counter drop comment "local-to-remote NetBIOS/TCP/631 reply"
+

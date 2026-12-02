@@ -1,28 +1,26 @@
 #
-# File:     binding-inet-filter-postrouting.table_block
-# Path:     bindings/
-# Title:    Binding of postrouting hook of inet family, filter chain-type, to both by-zone and by-device
-# Family:   inet
-# Table:    filter_inet
-# Chain:    inet_filter_postrouting
-# Type:     filter
-# Hook:     postrouting
+# File: binding-inet-filter-postrouting.table_block
+# Path: bindings/
+# Title: Binding inet/filter/postrouting
+# Family: inet
+# Type: filter
+# Hook: postrouting
 # Priority: *
-# Policy:   *
-# Zone:     *
-# Called by: hooks/hook-postrouting/base-inet-filter-postrouting.base_chain
-# Description:
-#
-
+# Policy: *
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_postrouting
+# Called by: TBD
+# Description: 
 # filter_inet table
 #    inet_filter_postrouting base chain
-
+#
     error "I got here for ARP retest"
 
     include "bindings/devices/devices-inet-filter-postrouting*.table_block"
 
     # Declare an interface-to-chain dispatcher for postrouting hook, inet family, filter chain-type.
-    map map_dispatch_inet_filter_postrouting_interface {
+    map map_dispatch_inet_filter_postrouting_devices {
         typeof iif : verdict
     }
 

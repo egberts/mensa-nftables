@@ -1,0 +1,32 @@
+#
+# File: binding-inet-filter-input_filter.table_block
+# Path: bindings/
+# Title: Binding inet/filter/input/filter
+# Family: inet
+# Type: filter
+# Hook: input
+# Priority: -11 (filter - 11)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_input_filter
+# Called by: hooks/hook-input/base-inet-filter-input_filter.base_chain
+# Description: 
+# filter_inet table
+#    inet_filter_input_filter base chain
+    # do rule group for ALL devices from the inet/filter/input hook
+#
+    include "bindings/devices/devices-inet-filter-input_filter.table_block"
+
+
+
+    chain inet_filter_input_filter {
+        counter comment "remote-to-local inet/filter/input/filter(0)"
+    }
+
+    include "bindings/devices/*/device-inet-filter-input_filter.table_block"
+
+    chain inet_filter_input_filter {
+        counter comment "remote-to-local inet/filter/input/filter(0)"
+    }
+

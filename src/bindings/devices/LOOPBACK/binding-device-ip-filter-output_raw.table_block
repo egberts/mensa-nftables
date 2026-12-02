@@ -1,38 +1,39 @@
-# File:     bindings-device-ip-filter-output_raw.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Regular chain with dispatcher for ip/filter/output with raw(300) priority
-# Family:   ip
-# Type:     filter
-# Hook:     output
-# Device:   DEVICE
-# Priority: +310 ((300)+10)
-# Policy:   DROP
-# Table:    filter_ip
-# Chain:    filter_ip_output_raw
-# Called by: binding/devices/DEVICE/device-ip-filter-output_raw.chain_block
-# Description:
 #
-
+# File: binding-device-ip-filter-output_raw.table_block
+# Path: bindings/devices/LOOPBACK/
+# Title: Device binding ip/filter/output/+310
+# Family: ip
+# Type: filter
+# Hook: output
+# Priority: +310 ((300)+10)
+# Policy: DROP
+# Zone: *
+# Device: LOOPBACK
+# Table: ip_filter
+# Chain: ip_filter_output_raw_LOOPBACK
+# Called by: bindings/devices/devices-ip-filter-output_raw.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_ip_filter_output_raw_devices {
         typeof oif : verdict
         elements = {
             # use goto, this is the final descendance
-            $DEVICE_INTF_DEV : goto ip_filter_output_raw_DEVICE,
+            $LOOPBACK_INTF_DEV : goto ip_filter_output_raw_LOOPBACK,
         }
     }
 
-    chain ip_filter_output_raw_DEVICE {
-        counter comment "BEGIN inbound DEVICE ip/filter/output_raw"
+    chain ip_filter_output_raw_LOOPBACK {
+        counter comment "BEGIN inbound LOOPBACK ip/filter/output_raw"
 
-        # DEVICE: Include rules strictly for all sub-zones/sub-devices having ip/filter/output regular chain
-        include "bindings/devices/DEVICE/rules/ip-filter-output_raw*/*.rule"
+        # LOOPBACK: Include rules strictly for all sub-zones/sub-devices having ip/filter/output regular chain
+        include "bindings/devices/LOOPBACK/rules/ip-filter-output_raw*/*.rule"
     }
     # Split the chain so that other chains can be created (ie., dispatcher regular chain)
 
     # No ZONE support for loopback.
 
-    chain ip_filter_output_raw_DEVICE {
-        counter comment "End inbound DEVICE ip/filter/output_raw"
+    chain ip_filter_output_raw_LOOPBACK {
+        counter comment "End inbound LOOPBACK ip/filter/output_raw"
     }
 

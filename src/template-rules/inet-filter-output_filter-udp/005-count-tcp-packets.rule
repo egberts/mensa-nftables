@@ -1,2 +1,17 @@
-
+#
+# File: 005-count-tcp-packets.rule
+# Path: template-rules/inet-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 meta l4proto tcp counter comment "Diagnostic: count TCP packets"
+

@@ -1,0 +1,18 @@
+#
+# File: 046-Bittorrent-udp-dports-out-req-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/inet-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+# BitTorrent services (optional).
+#
+udp dport { $TORRENT_PORT_LAN, $TORRENT_PORT_WAN, $TRACKER_TORRENT_PORT_WAN } counter accept comment "local-to-remote BitTorrent/UDP/various request"
+

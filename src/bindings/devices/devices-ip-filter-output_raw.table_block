@@ -1,22 +1,21 @@
 #
-# File:     devices-ip-filter-output_raw.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having ip/filter/output
-# Family:   ip
-# Type:     filter
-# Hook:     output
-# Priority: -310 (raw(-300)-10)
-# Policy:   DROP
-# Table:    ip_filter
-# Chain:    ip_filter_output_raw
-# Called by: hooks/hook-output/base-ip-filter-output_raw.base_chain
-# Description:
-#
+# File: devices-ip-filter-output_raw.table_block
+# Path: bindings/devices/
+# Title: Register devices ip/filter/output/raw
+# Family: ip
+# Type: filter
+# Hook: output
+# Priority: -310 (raw - 10)
+# Policy: DROP
+# Zone: *
+# Table: ip_filter
+# Chain: ip_filter_output_raw
+# Called by: TBD
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for output hook, ip family, filter chain-type.
+#
     map map_dispatch_ip_filter_output_raw_devices {
         typeof oif : verdict
     }

@@ -1,0 +1,17 @@
+#
+# File: 060-SMTP-tcp-sport25-out-reply-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp sport 25 counter accept comment "local-to-remote SMTP/TCP/25 reply"
+

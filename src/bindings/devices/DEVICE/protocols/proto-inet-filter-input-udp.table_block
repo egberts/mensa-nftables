@@ -1,16 +1,19 @@
 #
-# File:     proto-inet-filter-input-udp.table_block
-# Path:     src/bindings/devices/DEVICE/protocols
-# Family:   inet
-# Type:     filter
-# Hook:     input
+# File: proto-inet-filter-input-udp.table_block
+# Path: bindings/devices/DEVICE/protocols/
+# Title: Protocol dispatch inet/filter/input/-11
+# Family: inet
+# Type: filter
+# Hook: input
 # Priority: -11
-# Table:    inet_filter
-# Chain:    inet_filter_input_DEVICE_udp
-# Called by: src/bindings/devices/DEVICE/protocols/protocols-inet-filter-input.table_block
-# Description:
-
+# Policy: *
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_input_DEVICE_udp
+# Called by: bindings/devices/DEVICE/protocols/protocols-inet-filter-input.table_block
+# Description: 
     # Add/register a UDP protocol to the protocol-to-device dispatch registry
+#
     map map_dispatch_inet_filter_input_DEVICE_protocols {
         type inet_proto : verdict
         elements = {
@@ -21,6 +24,7 @@
 
     chain inet_filter_input_DEVICE_udp {
         counter comment "remote-to-local DEVICE inet/filter/input/udp"
-        include "src/bindings/devices/DEVICE/protocols/rules/inet-filter-input-udp/*"
+        include "bindings/devices/DEVICE/protocols/rules/inet-filter-input-udp/*"
         counter comment "remote-to-local DEVICE inet/filter/input/udp"
     }
+

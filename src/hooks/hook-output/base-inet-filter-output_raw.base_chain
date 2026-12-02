@@ -1,21 +1,21 @@
-# File:     base-inet-filter-output_raw.base_chain
-# Path:     hooks/hook-output/
-# Title:    Base chain for the output hook (inet family, filter type) for raw(-300) priority
-# Family:   inet
-# Type:     filter
-# Hook:     output
-# Priority: 289
-# Policy:   accept
-# Table:    inet_filter
-# Chain:    inet_filter_output_raw
-# Called by: types/filter-inet.table
-# Description:
 #
+# File: base-inet-filter-output_raw.base_chain
+# Path: hooks/hook-output/
+# Title: Base chain inet/filter/output/srcnat
+# Family: inet
+# Type: filter
+# Hook: output
+# Priority: 289 (srcnat + 189)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_output_raw
+# Called by: types/filter-inet.table
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain inet_filter_output_raw {
         type filter hook output priority 289; policy accept;
         counter comment "inbound inet/filter/output_raw"
@@ -31,3 +31,4 @@
     chain inet_filter_output_raw {
         counter comment "inbound inet/filter/output_raw"
     }
+

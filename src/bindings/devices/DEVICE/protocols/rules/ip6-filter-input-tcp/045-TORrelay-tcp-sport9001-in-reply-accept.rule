@@ -1,0 +1,17 @@
+#
+# File: 045-TORrelay-tcp-sport9001-in-reply-accept.rule
+# Path: bindings/devices/DEVICE/protocols/rules/ip6-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+tcp sport 9001 counter accept comment "remote-to-local TORrelay/TCP/9001 reply"
+

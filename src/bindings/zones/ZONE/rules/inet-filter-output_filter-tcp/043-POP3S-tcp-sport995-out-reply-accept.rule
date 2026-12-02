@@ -1,5 +1,17 @@
 #
-# File: 044-unknown-tcp-sport993-out-reply-accept.rule
-# Title: Allow local POP3S server reply to remote POP3S client
-
+# File: 043-POP3S-tcp-sport995-out-reply-accept.rule
+# Path: bindings/zones/ZONE/rules/inet-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp sport 995 counter accept comment "local-to-remote POP3S/TCP/955 reply"
+

@@ -1,22 +1,21 @@
 #
-# File:     devices-arp-filter-output.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having arp/filter/output
-# Family:   arp
-# Table:    arp_filter
-# Chain:    arp_filter_output
-# Type:     filter
-# Hook:     output
-# Priority: +10 (over Libvirt/Docker filter(0) and ip/ip6 filter-1)
-# Policy:   DROP
-# Called by: hooks/hook-output/base-arp-filter-output.base_chain
-# Description:
-#
+# File: devices-arp-filter-output.table_block
+# Path: bindings/devices/
+# Title: Register devices arp/filter/output/+10
+# Family: arp
+# Type: filter
+# Hook: output
+# Priority: +10 (over Libvirt/Docker filter and ip/ip6 filter - 1)
+# Policy: DROP
+# Zone: *
+# Table: arp_filter
+# Chain: arp_filter_output
+# Called by: bindings/binding-arp-filter-output.table_block, hooks/hook-output/base-arp-filter-output.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for output hook, arp family, filter chain-type.
+#
     map map_dispatch_arp_filter_output_devices {
         typeof oif : verdict
     }

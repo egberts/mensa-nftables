@@ -1,3 +1,17 @@
-
+#
+# File: 000-all-all-all-fwd-return.rule
+# Path: bindings/devices/LOOPBACK/rules/netdev-filter-ingress/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
         counter return comment "remote-to-local LOOPBACK/netdev/filter/ingress"
 

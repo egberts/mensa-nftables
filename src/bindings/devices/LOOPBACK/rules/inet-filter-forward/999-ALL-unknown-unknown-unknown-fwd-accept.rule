@@ -1,2 +1,17 @@
-
+#
+# File: 999-ALL-unknown-unknown-unknown-fwd-accept.rule
+# Path: bindings/devices/LOOPBACK/rules/inet-filter-forward/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
         counter accept comment "remote-to-local LOOPBACK/ip6/filter/forward/*"
+

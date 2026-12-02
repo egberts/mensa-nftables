@@ -1,22 +1,21 @@
 #
-# File:     devices-bridge-filter-postrouting_srcnat.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having bridge/filter/postrouting
-# Family:   bridge
-# Type:     filter
-# Hook:     postrouting
+# File: devices-bridge-filter-postrouting_srcnat.table_block
+# Path: bindings/devices/
+# Title: Register devices bridge/nat/postrouting/srcnat
+# Family: bridge
+# Type: nat
+# Hook: postrouting
 # Priority: +310 (srcnat(+300) + 10)
-# Policy:   accept
-# Table:    bridge_filter
-# Chain:    bridge_filter_postrouting_srcnat
-# Called by: hooks/hook-postrouting/base-bridge-filter-postrouting_srcnat.base_chain
-# Description:
-#
+# Policy: accept
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_postrouting_srcnat
+# Called by: bindings/binding-bridge-filter-postrouting.table_block, hooks/hook-postrouting/base-bridge-filter-postrouting_srcnat.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for postrouting hook, bridge family, filter chain-type.
+#
     map map_dispatch_bridge_filter_postrouting_srcnat_devices {
         typeof oif : verdict
     }

@@ -1,18 +1,20 @@
 #
 # File: subzones-ip6-filter-forward.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip6/filter/forward
+# Title: Include subzones ip6/filter/forward/filter
 # Family: ip6
 # Type: filter
 # Hook: forward
+# Priority: -10 (filter - 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: -10 (filter(0)-10)
-# Table: filter_ip6
+# Table: ip6_filter
 # Chain: ip6_filter_forward_DEVICE
-# Called by: bindings/devices/DEVICE/binding-device-ip6-filter-forward.table_block
-#
-
+# Called by: bindings/devices/DEVICE/binding-device-ip-filter-forward.table_block, bindings/devices/DEVICE/binding-device-ip6-filter-forward.table_block
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip6_filter_forward_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)

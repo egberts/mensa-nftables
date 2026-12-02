@@ -49,6 +49,8 @@ Combining both the overall authoritative stance and inbound `inet`/`ip6`/`ip` vs
 
 | **Priority** | **Hook**                 | **Owner**          | **Family**                 | **Chain type**                                      | **Type / reference**      |
 | ------------ | ------------------------ | ------------------ | -------------------------- | --------------------------------------------------- | ------------------------- |
+| -460         | input                    | Sysadmin           | inet, ip6, ip              | `filter`                                            | pre-defrag(-450)-10       |
+| -410         | input                    | Sysadmin           | inet, ip6, ip              | `filter`                                            | pre-conntrack(-400)-10    |
 | -311         | ingress                  | Sysadmin           | netdev                     | `filter`                                            | raw (-300) - 11           |
 | -310         | ingress                  | Sysadmin           | inet                       | `filter`                                            | raw (-300) - 10           |
 | -310         | prerouting               | Sysadmin           | bridge                     | `filter`                                            | dstnat (-300) - 10        |
@@ -76,7 +78,7 @@ Combining both the overall authoritative stance and inbound `inet`/`ip6`/`ip` vs
 | -3           | forward                  | Sysadmin           | inet                       | `filter`                                            | filter(0) - 3             |
 | -2           | forward                  | Sysadmin           | ip6                        | `filter`                                            | filter(0)-2               |
 | -1           | forward                  | Sysadmin           | ip                         | `filter`                                            | filter(0)-1               |
-| 0            | input / forward / output | Other applications | Varies                     | `filter`; `nat` (IP families, input/output); `route` (IP families, output) | filter |
+| 0            | input / forward / output | 3rd party components | Varies                     | `filter`; `nat` (IP families, input/output); `route` (IP families, output) | filter |
 | +5           | output                   | Sysadmin           | ip6                        | `filter`; `nat`, `route` (ip, ip6, inet only)       | filter (0) + 5            |
 | +5           | output                   | Sysadmin           | bridge                     | `filter`                                            | filter (0) + 5            |
 | +5           | output                   | Sysadmin           | arp                        | `filter`                                            | filter (0) + 5            |

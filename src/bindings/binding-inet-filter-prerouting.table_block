@@ -1,28 +1,26 @@
 #
-# File:     binding-inet-filter-prerouting.table_block
-# Path:     bindings/
-# Title:    Binding of prerouting hook of inet family, filter chain-type, to both by-zone and by-device
-# Family:   inet
-# Type:     filter
-# Hook:     prerouting
+# File: binding-inet-filter-prerouting.table_block
+# Path: bindings/
+# Title: Binding inet/filter/prerouting
+# Family: inet
+# Type: filter
+# Hook: prerouting
 # Priority: *
-# Policy:   *
-# Zone:     *
-# Table:    filter_inet
-# Chain:    inet_filter_prerouting
-# Called by: hooks/hook-prerouting/base-inet-filter-prerouting.base_chain
-# Description:
-#
-
+# Policy: *
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_prerouting
+# Called by: TBD
+# Description: 
 # filter_inet table
 #    inet_filter_prerouting base chain
-
+#
     error "I got here for ARP retest"
 
     include "bindings/devices/devices-inet-filter-prerouting*.table_block"
 
     # Declare an interface-to-chain dispatcher for prerouting hook, inet family, filter chain-type.
-    map map_dispatch_inet_filter_prerouting_interface {
+    map map_dispatch_inet_filter_prerouting_devices {
         typeof iif : verdict
     }
 

@@ -1,8 +1,18 @@
-
+#
 # File: 021-DHCP-udp-sport67-in-req-accept.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow remote DHCPv4 client request to local DHCPv4 server
-
-
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # meta nfproto ipv4 udp sport 68 udp dport 67 counter accept comment "remote-to-local DHCP/UDP/67 request"
-
+#
 udp dport 67 udp sport 68 notrack counter accept comment "remote-to-local DHCP/UDP/67 request"
+

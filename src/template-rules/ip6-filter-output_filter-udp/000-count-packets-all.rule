@@ -1,2 +1,17 @@
-
+#
+# File: 000-count-packets-all.rule
+# Path: template-rules/ip6-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 counter comment "Count all packets entering this chain"
+

@@ -1,18 +1,20 @@
 #
 # File: subzones-bridge-filter-input.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for bridge/filter/input
+# Title: Include subzones bridge/filter/input/filter
 # Family: bridge
-# Table: filter_bridge
-# Chain: bridge_filter_input_DEVICE
 # Type: filter
 # Hook: input
+# Priority: -210 (filter - 10)
+# Policy: *
+# Zone: *
 # Device: DEVICE
-# Priority: -210 (filter(-200)-10)
+# Table: bridge_filter
+# Chain: bridge_filter_input_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-bridge-filter-input.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_bridge_filter_input_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain bridge_filter_input_DEVICE {
         jump dispatcher_bridge_filter_input_DEVICE_ZONE
     }
+

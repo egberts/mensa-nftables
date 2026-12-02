@@ -1,0 +1,25 @@
+#
+# File: ip6-nat.table
+# Path: types/
+# Title: Table ip6/nat
+# Family: ip6
+# Type: nat
+# Hook: *
+# Priority: N/A
+# Policy: *
+# Zone: *
+# Table: ip6_nat
+# Chain: and
+# Called by: nftables.nft
+# Description: 
+# Single-indented for base-chain and regular-chain
+# Double-indented for rules-only
+#
+table ip6 ip6_nat {
+
+    include "./hooks/hook-prerouting/base-ip6-nat-prerouting*.chain";
+    include "./hooks/hook-input/base-ip6-nat-input*.chain";
+    include "./hooks/hook-output/base-ip6-nat-output*.chain";
+    include "./hooks/hook-postrouting/base-ip6-nat-postrouting*.chain";
+}
+

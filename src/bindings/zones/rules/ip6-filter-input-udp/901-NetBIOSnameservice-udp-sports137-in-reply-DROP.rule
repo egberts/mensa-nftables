@@ -1,6 +1,17 @@
 #
-# File: 901-NetBIOS-udp-sport137-in-reply-DROP.rule
+# File: 901-NetBIOSnameservice-udp-sports137-in-reply-DROP.rule
+# Path: bindings/zones/rules/ip6-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: DENY remote NetBIOS name service server reply to local NetBIOS name service client
-
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 udp sport { 137, 138, 139, 445 } counter drop comment "remote-to-local NetBIOSnameservice/UDP/137 reply"
 

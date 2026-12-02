@@ -1,19 +1,20 @@
-# File:     bindings-device-bridge-filter-output_out.table_block
-# Path:     bindings/devices/DEVICE/
-# Title:    Create regular chain and register with dispatcher of devices for bridge/filter/output base chain
-# Family:   bridge
-# Type:     filter
-# Hook:     output
-# Device:   DEVICE
-# Priority: 110 (out(100)+10)
-# Policy:   *
-# Table:    filter_bridge
-# Chain:    filter_bridge_output_out
-# Called by: binding/devices/DEVICE/device-bridge-filter-output_out.chain_block
-# Description:
 #
-
+# File: binding-device-bridge-filter-output_out.table_block
+# Path: bindings/devices/DEVICE/
+# Title: Device binding bridge/filter/output/out
+# Family: bridge
+# Type: filter
+# Hook: output
+# Priority: 110 (out + 10)
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: bridge_filter
+# Chain: bridge_filter_output_out_DEVICE
+# Called by: bindings/devices/devices-bridge-filter-output_out.table_block
+# Description: 
     # Add/register a Device Interface-to-firewall dispatch registry
+#
     map map_dispatch_bridge_filter_output_out_devices {
         typeof oif : verdict
         elements = {

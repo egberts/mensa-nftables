@@ -1,16 +1,20 @@
 #
-# File: 900-drop_all_IPv6-netdev-filter-egress-in-drop.rule
-# Path:
-# Table: inet_filter_ingress
-# Chain: *
+# File: 900-drop_all_IPv6-netdev-filter-egress-DROP.rule
+# Path: bindings/devices/DEVICE/zones/ZONE/rules/netdev-filter-egress/
+# Title: Rule netdev/filter/egress
 # Family: netdev
 # Type: filter
-# Hook: *
+# Hook: egress
+# Priority: *
+# Policy: *
+# Zone: *
 # Device: *
-# Called by:
+# Table: inet_filter_ingress
+# Chain: *
+# Called by: 
+# Description: 
 # Description
-#
-
         # Drop IPv6 if this interface should be IPv4-only
+#
         ether type ip6 drop
 

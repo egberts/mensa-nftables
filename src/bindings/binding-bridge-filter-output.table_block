@@ -1,26 +1,24 @@
 #
-# File:     binding-bridge-filter-output.table_block
-# Path:     bindings/
-# Title:    Binding of output hook of bridge family, filter chain-type, to both by-zone and by-device
-# Family:   bridge
-# Type:     filter
-# Hook:     output
+# File: binding-bridge-filter-output.table_block
+# Path: bindings/
+# Title: Binding bridge/filter/output
+# Family: bridge
+# Type: filter
+# Hook: output
 # Priority: *
-# Policy:   *
-# Zone:     *
-# Table:    filter_bridge
-# Chain:    bridge_filter_output
-# Called by: hooks/hook-output/base-bridge-filter-output.base_chain
-# Description:
-#
-
+# Policy: *
+# Zone: *
+# Table: bridge_filter
+# Chain: bridge_filter_output
+# Called by: TBD
+# Description: 
 # filter_bridge table
 #    bridge_filter_output base chain
-
+#
     include "bindings/devices/devices-bridge-filter-output*.table_block"
 
     # Declare an interface-to-chain dispatcher for output hook, bridge family, filter chain-type.
-    map map_dispatch_bridge_filter_output_interface {
+    map map_dispatch_bridge_filter_output_devices {
         typeof iif : verdict
     }
 

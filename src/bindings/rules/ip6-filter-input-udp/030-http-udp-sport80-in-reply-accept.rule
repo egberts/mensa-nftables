@@ -1,0 +1,17 @@
+#
+# File: 030-http-udp-sport80-in-reply-accept.rule
+# Path: template-rules/ip6-filter-input-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
+udp sport 80 counter accept comment "remote-to-local HTTP/UDP/80 reply"
+

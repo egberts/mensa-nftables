@@ -1,3 +1,17 @@
-
-        accept comment "HERE!"
+#
+# File: 001-ACCEPT_ALL.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-output_filter/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+        # accept comment "HERE!"
+#
 

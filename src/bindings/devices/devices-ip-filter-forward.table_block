@@ -1,22 +1,21 @@
 #
-# File:     devices-ip-filter-forward.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having ip/filter/forward
-# Family:   ip
-# Type:     filter
-# Hook:     forward
-# Priority: -10 (filter(0) - 10)  # we lean a bit more forward than other forward-er(s).
-# Policy:   DROP
-# Table:    ip_filter
-# Chain:    ip_filter_forward
-# Called by: hooks/hook-forward/base-ip-filter-forward.base_chain
-# Description:
-#
+# File: devices-ip-filter-forward.table_block
+# Path: bindings/devices/
+# Title: Register devices ip/filter/forward/filter
+# Family: ip
+# Type: filter
+# Hook: forward
+# Priority: -10 (filter - 10)  # we lean a bit more forward than other forward-er(s).
+# Policy: DROP
+# Zone: *
+# Table: ip_filter
+# Chain: ip_filter_forward
+# Called by: TBD
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for forward hook, ip family, filter chain-type.
+#
     map map_dispatch_ip_filter_forward_devices {
         typeof iif : verdict
     }

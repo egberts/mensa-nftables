@@ -1,5 +1,17 @@
 #
 # File: 061-Syncthing-tcp-dport22000-out-req-accept.rule
-# Title: Allow local Syncthing client request to remote Syncthing server
-
+# Path: bindings/zones/ZONE/devices/DEVICE/rules/ip6-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 tcp dport 22000 counter accept comment "local-to-remote Syncthing/TCP/22000 request"
+

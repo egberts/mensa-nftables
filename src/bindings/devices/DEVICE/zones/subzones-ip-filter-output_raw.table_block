@@ -1,18 +1,20 @@
 #
 # File: subzones-ip-filter-output_raw.table_block
 # Path: bindings/devices/DEVICE/zones/
-# Title: Include all subzones associated with this device for ip/filter/output
+# Title: Include subzones ip/filter/output/+310
 # Family: ip
 # Type: filter
 # Hook: output
-# Device: DEVICE
 # Priority: +310 ((+300)+10)
-# Table: filter_ip
+# Policy: *
+# Zone: *
+# Device: DEVICE
+# Table: ip_filter
 # Chain: ip_filter_output_raw_DEVICE
 # Called by: bindings/devices/DEVICE/binding-device-ip-filter-output_raw.table_block
-#
-
+# Description: 
     # going to need a registry table just for DEVICE-ZONE
+#
     chain dispatcher_ip_filter_output_raw_DEVICE_ZONE {
 
          # try for parent ZONE (instead of subdir ZONE)
@@ -24,3 +26,4 @@
     chain ip_filter_output_raw_DEVICE {
         jump dispatcher_ip_filter_output_raw_DEVICE_ZONE
     }
+

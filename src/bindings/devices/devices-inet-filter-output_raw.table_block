@@ -1,27 +1,26 @@
 #
-# File:     devices-inet-filter-output_raw.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/filter/output
-# Family:   inet
-# Type:     filter
-# Hook:     output
-# Priority: -310 (raw(-300)-10)
-# Policy:   accept
-# Table:    inet_filter
-# Chain:    inet_filter_output_raw
-# Called by: hooks/hook-output/base-inet-filter-output_raw.base_chain
-# Description:
+# File: devices-inet-filter-output_raw.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/filter/output/raw
+# Family: inet
+# Type: filter
+# Hook: output
+# Priority: -310 (raw - 10)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_output_raw
+# Called by: bindings/binding-inet-filter-output.table_block, hooks/hook-output/base-inet-filter-output_raw.base_chain
+# Description: 
 #    This policy of inet/filter/output_raw cannot be dropped as it is higher-priority
 #    than its companion inet/filter/output_filter.
 #    (Reason: First-order inet/filter/output_filter is the one doing the DEFAULT-DENY of input)
 #    Of course, this acceptance here is predicated that inet/filter/output_filter MUST be doing the dropping.
 #    And this policy here is pretty much always accept given that inet/filter/output_filter always exists.
-#
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for output hook, inet family, filter chain-type.
+#
     map map_dispatch_inet_filter_output_raw_devices {
         typeof oif : verdict
     }

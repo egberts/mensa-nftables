@@ -1,22 +1,21 @@
 #
-# File:     devices-inet-filter-postrouting_security.table_block
-# Path:     bindings/devices/
-# Title:    Register all devices having inet/filter/postrouting
-# Family:   inet
-# Type:     filter
-# Hook:     postrouting
-# Priority: +60 (security(50) + 10)
-# Policy:   accept
-# Table:    inet_filter
-# Chain:    inet_filter_postrouting_security
-# Called by: hooks/hook-postrouting/base-inet-filter-postrouting_security.base_chain
-# Description:
-#
+# File: devices-inet-filter-postrouting_security.table_block
+# Path: bindings/devices/
+# Title: Register devices inet/filter/postrouting/security
+# Family: inet
+# Type: filter
+# Hook: postrouting
+# Priority: +60 (security + 10)
+# Policy: accept
+# Zone: *
+# Table: inet_filter
+# Chain: inet_filter_postrouting_security
+# Called by: bindings/binding-inet-filter-postrouting.table_block, hooks/hook-postrouting/base-inet-filter-postrouting_security.base_chain
+# Description: 
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare an interface-to-chain dispatcher for postrouting hook, inet family, filter chain-type.
+#
     map map_dispatch_inet_filter_postrouting_security_devices {
         typeof oif : verdict
     }

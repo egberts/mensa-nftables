@@ -1,3 +1,17 @@
-
-
+#
+# File: 200-igmp-specific-multicast.rule
+# Path: bindings/devices/DEVICE/rules/inet-filter-input-igmp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 ether type ip ip protocol 2 igmp type 0x16 igmp group 0xef010101 counter
+

@@ -1,24 +1,23 @@
-# File:     base-arp-filter-input.base_chain
-# Path:     hooks/hook-input/
-# Title:    Base chain for the input hook (arp family, filter type)
-# Family:   arp
-# Table:    *
-# Chain:    arp_filter_input
-# Type:     filter
-# Hook:     input
-# Priority: -10
-# Policy:   accept
-# Called by: types/filter-arp.table
-# Description:
 #
+# File: base-arp-filter-input.base_chain
+# Path: hooks/hook-input/
+# Title: Base chain arp/filter/input/filter
+# Family: arp
+# Type: filter
+# Hook: input
+# Priority: -10 (filter - 10)
+# Policy: accept
+# Zone: *
+# Table: arp_filter
+# Chain: arp_filter_input
+# Called by: types/filter-arp.table
+# Description: 
 # Since 'device' attribute isn't available in base_chain
 # arp family, we declare the base chain here.
-#
 # Single-indented for base-chain and regular-chain
 # Double-indented for rules-only
-#
-
     # Pre-declare table before map/vmap
+#
     chain arp_filter_input {
         type filter hook input priority -10; policy accept;
         counter comment "inbound arp/filter/input"
@@ -34,3 +33,4 @@
     chain arp_filter_input {
         counter comment "inbound arp/filter/input"
     }
+

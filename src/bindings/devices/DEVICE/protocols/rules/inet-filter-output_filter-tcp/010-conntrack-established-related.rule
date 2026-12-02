@@ -1,0 +1,18 @@
+#
+# File: 010-conntrack-established-related.rule
+# Path: bindings/devices/DEVICE/protocols/rules/inet-filter-output_filter-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+# Accept established and related connections.
+#
+ct state { established, related } counter accept comment "Accept packets belonging to established or related connections"
+

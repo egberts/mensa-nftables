@@ -1,7 +1,17 @@
 #
 # File: 402-AlexaEchoService2-tcp-dport33434-in-req-accept.rule
+# Path: bindings/zones/rules/ip6-filter-input-tcp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
 # Policy: Allow remote Alexa Echo service client request to local Alexa Echo service server
-#
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
 # Amazon documentation identifies several ports associated with Alexa services:
 # Port	Protocol	Associated function
 # 123	UDP	NTP/time synchronization
@@ -13,5 +23,6 @@
 # 33434	TCP/UDP	Alexa service connectivity
 # 40317	TCP/UDP	Alexa service connectivity
 # 49317	TCP/UDP	Alexa service connectivity
-
+#
 tcp dport 33434 counter accept comment "remote-to-local AlexaEchoService2/TCP/33434 request"
+

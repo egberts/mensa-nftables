@@ -1,5 +1,17 @@
 #
 # File: 911-uPnP-udp-dport1900-out-req-DROP.rule
-# Title: Allow local uPnP server multicast request to remote uPnP clients
-
+# Path: template-rules/inet-filter-output_filter-udp/
+# Title: Rule
+# Family: *
+# Type: *
+# Hook: *
+# Priority: *
+# Policy: *
+# Zone: *
+# Table: *
+# Chain: *
+# Called by: TBD
+# Description: 
+#
 ip daddr 239.255.255.250 udp dport 1900 counter drop comment "local-to-remote uPnP/UDP/1900 multicast request"
+
