@@ -28,7 +28,11 @@ class TestLayout(unittest.TestCase):
         self.assertEqual(ss.COL_RADIO_WIDTH, 7)
 
     def test_footer(self):
-        self.assertIn("F10", ss.FOOTER); self.assertIn("menuconfig", ss.FOOTER.lower())
+        self.assertIn("F7", ss.FOOTER)          # previous stage
+        self.assertIn("F8", ss.FOOTER)          # next stage
+        self.assertIn("F10", ss.FOOTER)         # save-exit
+        self.assertNotIn("F9", ss.FOOTER)
+        self.assertEqual(len(ss.FOOTER.splitlines()), 2)  # TWO-line status bar
 
     def test_zone_max_len(self):
         self.assertEqual(ss.ZONE_MAX_LEN, 14)
@@ -83,6 +87,28 @@ class TestPrepare(unittest.TestCase):
         self.assertNotIn("eth0", st.remaining); self.assertIn("eth0", st.eliminated); self.assertIn("eth0", st.discovered)
         self.assertEqual(st.next_remaining_for_line(), ["eth1"])
 
+    def test_restore_prior_stage2_result(self):
+        fsr = {
+            "first_stage_topology": [
+                {"kind": "device", "name": "eth0", "device": "eth0"}
+            ]
+        }
+        st = ss.prepare(fsr, interfaces_override=["eth0", "eth1"])
+        st.groups[0].assignments = [
+            ss.Assignment(kind=ss.MODE_DEVICE, name="eth1", device="eth1")
+        ]
+        st.eliminate("eth1")
+        prior = ss._result(
+            st, title="t", footer="f", action="next", cancelled=False
+        )
+        restored = ss.prepare(
+            fsr,
+            interfaces_override=["eth0", "eth1"],
+            second_stage_result=prior,
+        )
+        self.assertEqual(restored.groups[0].assignments[0].device, "eth1")
+        self.assertIn("eth1", restored.eliminated)
+
     def test_interface_topology_attached(self):
         st = ss.prepare(None, interfaces_override=["eth0", "eth1"])
         self.assertIn("eth0", st.iface_map); self.assertIsInstance(st.iface_map["eth0"], _iface.InterfaceTopology)
@@ -100,6 +126,27 @@ class TestAssignments(unittest.TestCase):
         st = ss.prepare({"first_stage_topology": [{"kind": "zone", "name": "dmz", "zone": "dmz"}]}, interfaces_override=["eth0"])
         g = st.groups[0]
         self.assertEqual(len(g.assignments), 1)   # topology row accommodates first assignment
+
+    def test_delete_assignment_row_and_clear_last(self):
+        st = ss.prepare(None, interfaces_override=["eth0", "eth1"])
+        g = ss.TopologyGroup(
+            topology_kind="device", name="eth0", col1="eth0",
+            assignments=[
+                ss.Assignment(kind=ss.MODE_DEVICE, name="eth0", device="eth0"),
+                ss.Assignment(kind=ss.MODE_ZONE, name="z", zone="z"),
+            ],
+        )
+        st.groups = [g]
+        st.current_assignment = 0
+        st.eliminate("eth0")
+        self.assertTrue(st.delete_current_assignment())
+        self.assertEqual(len(g.assignments), 1)
+        self.assertEqual(st.remaining, ["eth0", "eth1"])  # restored
+        # last row of the topology group: cleared, not removed
+        self.assertFalse(st.delete_current_assignment())
+        self.assertEqual(len(g.assignments), 1)
+        self.assertIsNone(g.assignments[0].kind)
+        self.assertIsNone(g.assignments[0].name)
 
     def test_insert_assignment_row(self):
         g = ss.TopologyGroup(topology_kind="zone", name="z", col1="z", assignments=[ss.Assignment(kind=ss.MODE_ZONE, name="a")])
@@ -184,7 +231,12 @@ class TestCompatibility(unittest.TestCase):
             st.remaining = list(st.iface_map)
             st.groups = [ss.TopologyGroup(topology_kind="device", name="virbr0", col1="virbr0", assignments=[ss.Assignment()])]
             items = ss.device_pulldown_items(st, "")
-            if "vnet7" in st.iface_map:  # vnet7 belongs to virbr1, not virbr0
+            # only assert when the kernel actually exposes vnet7's upper;
+            # vnet devices are transient and may be absent from sysfs.
+            if (
+                "vnet7" in st.iface_map
+                and st.iface_map["vnet7"].upper_devices
+            ):  # vnet7 belongs to virbr1, not virbr0
                 self.assertNotIn("vnet7", items)
 
     def test_br_dash_not_with_docker0_or_virbr(self):
@@ -196,6 +248,17 @@ class TestCompatibility(unittest.TestCase):
         # (separate communication stream); same-kind exclusion + foreign match.
         self.assertFalse(identify.stackable_with(fake, docker0))
         self.assertFalse(identify.stackable_with(fake, virbr0))
+
+    def test_bridge_port_list_is_authoritative(self):
+        import identify
+        br0 = _iface.InterfaceTopology(
+            name="br0", kind="bridge", stackable=True,
+            lower_devices=(_iface.DeviceRef("eth0"),),
+        )
+        eth0 = _iface.InterfaceTopology(name="eth0", kind="ether", stackable=True)
+        eth1 = _iface.InterfaceTopology(name="eth1", kind="ether", stackable=True)
+        self.assertTrue(identify.stackable_with(eth0, br0))
+        self.assertFalse(identify.stackable_with(eth1, br0))
 
     def test_eligible_devices_pares_down(self):
         import identify

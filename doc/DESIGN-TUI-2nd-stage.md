@@ -29,6 +29,7 @@ Headers: `Topology` · `Zone` · `Device` · `(blank)`. Widths 30 / 7 / 7 / rest
 ## What you can do
 **Zone:** no spaces, max 14; Backspace; `h j k l` letters; empty + ENTER = nothing; valid + ENTER = next assignment. 
 **Device:** unused + eligible + stackable (`src/tui/identify.py`; `virbr1`→`vnet7`; `docker0` not `br-*`; same kind/owner blocked; `bridge fdb list`); empty OK; ENTER picks + removes + next. 
+**DEL:** delete the current assignment row and its saved radio/data values; the last row of a topology group is cleared, not removed. 
 
 ## Output
 JSON topology groups + assignments; keep order + parent + type + names; unassigned kept; standalone zone; not from screen; nothing saved. Stage-2 4th column → stage-3 subtopology.

@@ -66,12 +66,10 @@ Assignment management
 
 Topology navigation
 -------------------
-- **F10 = Next Topology** (not exit): next topology group; cursor col-2;
-  show assignment area; update indicator; update footer; **circular**
-  (last→first).
-- **F10 eligible** if neither radio selected OR zone selected+valid label OR
-  device selected+valid device; **ignored if zone selected+empty** or
-  **device selected+no device**; footer indicates availability.
+- **F3/F4 = previous/next topology** (circular): move topology group;
+  cursor col-2; show assignment area; update indicator + footer.
+- **F5/F6** reserved for subtopology (third stage); no-op here.
+- **F7** previous stage; **F8** next stage. **F10** exits all stages -> JSON.
 - **ENTER** commit + advance next assignment row SAME group; NOT next topology;
   insert beneath; subsequent displaced; not wrap to col-1.
 - **Insert**: insert additional assignment row; preserve; parent topology;
@@ -79,13 +77,15 @@ Topology navigation
 - **Separator**: one blank row spanning all 4 cols between groups; no data;
   **next top-level topology: line below pushed down** as blank separator.
 
-Keymap (menuconfig): ←/→ h/l · ↑/↓ k/j · Tab · Space · ENTER · Backspace ·
-/ search · **F10 Next Topology** · **Insert** · **ESC** · **Quit**.
+Keymap (menuconfig): ←/→ h/l · ↑/↓ k/j · Tab skip field · Shift-Tab back ·
+Space · ENTER · Backspace · / search · **F3/F4 topology** · **F7 prev stage** ·
+**F8 next stage** · **F10 exit-all→JSON** · **Insert** · **DEL delete row** · **ESC** · **Quit**.
 
 Exit
 ----
-- **ESC** or **Quit**; **F10 NOT used to exit**; emits accumulated JSON;
-  ESC cancels without discarding committed data.
+- **ESC** quits immediately (exit 0, no JSON) or **Quit**; **F7** previous
+  stage; **F8** next stage; **F10** exits all stages -> final JSON;
+  emits accumulated JSON.
 
 Output (no visual positions; no intermediate file)
 --------------------------------------------------
@@ -129,8 +129,8 @@ COLUMN_HEADERS = ("Topology", "Zone", "Device", "")
 COL_TOPOLOGY_WIDTH = 30
 COL_RADIO_WIDTH = 7
 FOOTER = (
-    "F10 Exit-all→JSON  F9 next-stage  ←/→ h/l · ↑/↓ k/j · Tab · Space · Enter · Insert · "
-    "/ search · Backspace · ESC/Quit exit · menuconfig"
+    " [F3] Prev Topology                         [F7] Prev stage   [Del] Delete row\n"
+    " [F4] Next Topology                         [F8] Next stage   [F10] Save-Exit"
 )
 ZONE_MAX_LEN = 14
 MODE_ZONE = "zone"
@@ -141,7 +141,14 @@ QUIT_LABEL = "Quit"
 _KEY_F10 = getattr(curses, "KEY_F10", 1237)
 _KEY_F10_ALT = 1237
 _KEY_INSERT = getattr(curses, "KEY_IC", 331)
-_KEY_F9 = getattr(curses, "KEY_F9", 1235)
+_KEY_F7 = getattr(curses, "KEY_F7", 1236)
+_KEY_F8 = getattr(curses, "KEY_F8", 1238)
+_KEY_F3 = getattr(curses, "KEY_F3", 1231)
+_KEY_F4 = getattr(curses, "KEY_F4", 1232)
+_KEY_F5 = getattr(curses, "KEY_F5", 1233)
+_KEY_F6 = getattr(curses, "KEY_F6", 1234)
+_KEY_BTAB = getattr(curses, "KEY_BTAB", 273)
+_KEY_DEL = getattr(curses, "KEY_DC", 330)
 
 
 # ---------------------------------------------------------------------------
@@ -211,8 +218,43 @@ class SecondStageState:
         if name not in self.eliminated:
             self.eliminated.append(name)
 
+    def restore(self, name: str) -> None:
+        """Undo elimination when a committed Device assignment is deleted."""
+        if name in self.eliminated:
+            self.eliminated.remove(name)
+        if name not in self.remaining:
+            self.remaining.append(name)
+            if name in self.discovered:
+                order = {n: i for i, n in enumerate(self.discovered)}
+                self.remaining.sort(key=lambda n: order.get(n, len(order)))
+
     def next_remaining_for_line(self) -> list[str]:
         return list(self.remaining)
+
+    def delete_current_assignment(self) -> bool:
+        """Delete the current assignment row; the last row is cleared.
+
+        Returns True when a row was removed, False when the last row of the
+        topology group was only cleared.
+        """
+        cur = self.cur_group()
+        if cur is None:
+            return False
+        if not cur.assignments:
+            cur.assignments.append(Assignment())
+        at = min(self.current_assignment, len(cur.assignments) - 1)
+        row = cur.assignments[at]
+        if row.kind == MODE_DEVICE and (row.device or row.name):
+            self.restore(row.device or row.name)
+        if len(cur.assignments) > 1:
+            cur.assignments.pop(at)
+            self.current_assignment = min(at, len(cur.assignments) - 1)
+            return True
+        row.kind = None
+        row.name = None
+        row.zone = None
+        row.device = None
+        return False
 
     # topology navigation
     def cur_group(self) -> TopologyGroup | None:
@@ -248,6 +290,7 @@ def prepare(
     *,
     interfaces_override: Sequence[str] | None = None,
     timeout: float = 5.0,
+    second_stage_result: Mapping[str, Any] | None = None,
 ) -> SecondStageState:
     """Incorporate 1st-stage; reuse elimination; preserve topology ordering."""
     fs = first_stage_result or {}
@@ -283,6 +326,31 @@ def prepare(
                 assignments=[Assignment()],  # topology row = first assignment row
             )
         )
+    if second_stage_result:
+        prior_groups = (
+            second_stage_result.get("topology_groups")
+            or second_stage_result.get("topology")
+            or []
+        )
+        for group, prior in zip(groups, prior_groups):
+            if str(prior.get("name") or "") != group.name:
+                continue
+            restored = [
+                Assignment(
+                    kind=a.get("kind") or a.get("type"),
+                    name=a.get("name"),
+                    zone=a.get("zone"),
+                    device=a.get("device"),
+                )
+                for a in (prior.get("assignments") or [])
+                if isinstance(a, Mapping)
+            ]
+            if restored:
+                group.assignments = restored
+        if second_stage_result.get("remaining") is not None:
+            remaining = list(second_stage_result["remaining"])
+        if second_stage_result.get("eliminated") is not None:
+            prior_eliminated = list(second_stage_result["eliminated"])
     return SecondStageState(
         discovered=list(discovered),
         remaining=remaining,
@@ -438,7 +506,7 @@ def _draw(
             curses.A_BOLD | curses.A_UNDERLINE,
         )
     _safe_addstr(stdscr, hdr + 1, 1, "─" * (w - 2))
-    for yy in range(hdr + 1, h - 1):
+    for yy in range(hdr + 1, h - 2):
         _safe_addstr(stdscr, yy, x1 + cw1, "│")
         _safe_addstr(stdscr, yy, x2 + cw2, "│")
         _safe_addstr(stdscr, yy, x3 + cw3, "│")
@@ -493,8 +561,8 @@ def _draw(
     cur = state.cur_group()
     if cur is not None and mode == MODE_DEVICE:
         filtered = device_pulldown_items(state, search)
-        list_y = row if row > 0 else hdr + 3
-        list_h = max(1, h - list_y - 1)
+        list_y = min(row if row > 0 else hdr + 3, h - 3)
+        list_h = max(1, h - list_y - 2)
         n = len(filtered) + 1
         iface_map = state.iface_map
         for i in range(list_h):
@@ -509,10 +577,12 @@ def _draw(
             attr = curses.A_REVERSE if idx == device_index else 0
             _safe_addstr(stdscr, list_y + i, x4, "  " + txt, attr)
 
-    # ---- footer status bar + F10 availability ----
-    f10 = "F10 Exit-all→JSON"
+    # ---- TWO-line status bar ----
+    line1, line2 = _first.footer_lines(footer)
+    _safe_addstr(stdscr, h - 2, 0, " " * (w - 1))
+    _safe_addstr(stdscr, h - 2, 0, line1, curses.A_REVERSE)
     _safe_addstr(stdscr, h - 1, 0, " " * (w - 1))
-    _safe_addstr(stdscr, h - 1, 0, footer + f"   [{status}]   {f10}", curses.A_REVERSE)
+    _safe_addstr(stdscr, h - 1, 0, line2, curses.A_REVERSE)
     stdscr.refresh()
 
 
@@ -541,7 +611,7 @@ def _input_search(stdscr, prompt: str) -> str:
 
 def _list_height(stdscr) -> int:
     h, _w = stdscr.getmaxyx()
-    return max(1, h - 10)
+    return max(1, h - 11)
 
 
 # ---------------------------------------------------------------------------
@@ -637,7 +707,7 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
 
         # ---- exit: ESC or Quit; F10 NOT exit ----
         if key == 27:
-            raise SystemExit(1)   # ESC quit straight to exit(1); no JSON output
+            raise SystemExit(0)   # ESC quit straight to exit(0); no JSON output
         if (
             key in (ord("q"), ord("Q"))
             and col == 3
@@ -647,6 +717,19 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             action = "quit"
             cancelled = False
             break
+
+        if key == _KEY_DEL:
+            # DEL deletes the assignment row at the cursor. The last row of
+            # a topology group cannot be deleted: clear it instead.
+            if cur is not None:
+                state.delete_current_assignment()
+            mode = None
+            zone_text = ""
+            search = ""
+            device_index = 0
+            top = 0
+            col = 1
+            continue
 
         editing_zone = col == 3 and mode == MODE_ZONE
 
@@ -659,6 +742,26 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             continue
         if key == ord("\t"):
             col = 1 + (col % 3)
+            continue
+        if key == _KEY_BTAB:
+            col = 1 + ((col - 2) % 3)
+            continue
+        if key in (_KEY_F5, _KEY_F6):
+            # subtopologies are introduced in the third stage
+            continue
+        if key in (_KEY_F3, _KEY_F4):
+            if state.groups:
+                step = -1 if key == _KEY_F3 else 1
+                state.current_group = (
+                    state.current_group + step
+                ) % len(state.groups)
+                state.current_assignment = 0
+            mode = None
+            zone_text = ""
+            col = 1
+            top = 0
+            search = ""
+            device_index = 0
             continue
         if not editing_zone:
             if key == ord("h"):
@@ -706,8 +809,6 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             if key in (curses.KEY_BACKSPACE, 127, 8):
                 zone_text = zone_text[:-1]
                 continue
-            if key == curses.KEY_DC:
-                continue
             if 32 <= key <= 126:
                 c = chr(key)
                 if c.isspace():
@@ -720,23 +821,10 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
         # ---- F10 remapped: total EXIT of all stages -> final JSON ----
         if key == _KEY_F10 or key == _KEY_F10_ALT:
             raise TotalExit()                       # F10: total exit ALL stages -> final JSON
-        if key == _KEY_F9:
-            action = "quit"; cancelled = False; break   # F9: finalize -> next UX stage
-            if (
-                _f10_eligible(state, mode, zone_text, device_index, search)
-                and len(state.groups) > 0
-            ):
-                state.current_group = (state.current_group + 1) % len(
-                    state.groups
-                )  # circular last->first
-                state.current_assignment = 0
-                col = 1
-                mode = None
-                zone_text = ""
-                top = 0
-                search = ""
-                device_index = 0
-            continue
+        if key == _KEY_F7:
+            action = "prev"; cancelled = False; break   # F7: previous stage
+        if key == _KEY_F8:
+            action = "next"; cancelled = False; break   # F8: next stage
 
         # ---- ENTER -> commit + advance next assignment row in same group ----
         if key in (curses.KEY_ENTER, 10, 13):
@@ -884,12 +972,16 @@ def _jsonable(obj: Any) -> Any:
 def second_stage(
     *,
     first_stage_result: Mapping[str, Any] | None = None,
+    second_stage_result: Mapping[str, Any] | None = None,
     interfaces_override: Sequence[str] | None = None,
     timeout: float = 5.0,
     no_color: bool = False,
 ) -> dict[str, Any]:
     state = prepare(
-        first_stage_result, interfaces_override=interfaces_override, timeout=timeout
+        first_stage_result,
+        interfaces_override=interfaces_override,
+        timeout=timeout,
+        second_stage_result=second_stage_result,
     )
     result = curses.wrapper(
         run_tui, title=HEADER_TITLE, state=state, footer=FOOTER, no_color=no_color

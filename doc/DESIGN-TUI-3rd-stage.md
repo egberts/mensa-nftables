@@ -22,11 +22,12 @@ Headers: `Topology` · `Subtopology` · `Zone` · `Device` · `Assignment`. Widt
 ## What you can do
 **Zone:** no spaces max14; Backspace; `h j k l` letters; empty noop; ENTER commit + next. 
 **Device:** unused + eligible + stackable + traversal; empty; radio; ENTER commit + remove + next. `src/tui/identify.py`. 
+**DEL:** delete the current assignment row and its saved radio/data values; the last row of a subtopology is cleared, not removed. 
 
 ## Output — then SAVE THE GRAPH
 JSON keeps stage-1 order, stage-2 order, subtopology↔parent, zone+device, assignment order, unassigned, standalone zone; logical, not screen; no inference; no intermediate file. 
 
-**Directed graph tree** saved as JSON `directed_graph` / `directed_graph_tree`. 
+**Directed graph tree** saved as JSON `directed_graph` / `directed_graph_tree`. On **F10**, the JSON is written first, then the tree is printed as the very last step (`src/tui/compilation.py`). 
 Stage-1 data-entry → stage-3 **topology (col 1)**. Stage-2 data-entry → stage-3 **subtopology (col 2)**, plus its stage-1 partner → topology. Topology groups contain subtopologies; assignments attach to subtopology. 
 
 Nodes: `topology`, `subtopology`, `assignment`, `interface`. 

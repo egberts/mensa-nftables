@@ -65,15 +65,18 @@ Assignment management
 
 Navigation
 ----------
-- **F10 Next Topology**: next topology group; **cursor first subtopology
-  assignment col-3 (Zone)**; update indicator + footer; **circular**;
-  eligibility (no-radio/zone+valid/device+valid; ignored empty/none).
+- **F3/F4 previous/next topology**; **F5/F6 previous/next subtopology**;
+  **circular**; cursor first subtopology assignment col-3 (Zone);
+  update indicator + footer.
 - **ENTER** next assignment SAME subtopology group; NOT next topology/
   subtopology; insert beneath; subsequent displaced; not wrap to col-1.
 - **Insert** additional assignment row; preserve; parent; move down; cursor
-  new. **Separator**: blank row spanning **all 5 cols**; between topology
-  groups; inserted before next; pushes down; no scroll scope.
-- keymap menuconfig. **ESC/Quit** exit.
+  new. **DEL** deletes the current assignment row; the last row of a
+  subtopology is cleared instead. **Separator**: blank row spanning **all
+  5 cols**; between topology groups; inserted before next; pushes down; no
+  scroll scope.
+- keymap menuconfig. **F8 does nothing** (last stage). **F7** previous stage.
+  **F10** exits all stages -> final JSON. **ESC/Quit** exit.
 
 Output
 ------
@@ -110,6 +113,7 @@ import interfaces as _iface  # noqa: E402
 import identify as _identify  # noqa: E402
 import first_stage as _first  # noqa: E402
 import second_stage as _second  # noqa: E402
+import compilation as _compilation  # noqa: E402
 
 TotalExit = _first.TotalExit
 
@@ -119,23 +123,28 @@ COL_TOPOLOGY_WIDTH = 30
 COL_SUBTOPOLOGY_WIDTH = 30
 COL_RADIO_WIDTH = 7
 FOOTER = (
-    "F10 Exit-all→JSON  ←/→ h/l · ↑/↓ k/j · Tab · Space · Enter · Insert · "
-    "/ search · Backspace · ESC/Quit exit · menuconfig"
+    " [F3] Prev Topology  [F5] Prev Subtopology  [F7] Prev stage   [Del] Delete row\n"
+    " [F4] Next Topology  [F6] Next Subtopology                    [F10] Save-Exit"
 )
 ZONE_MAX_LEN = 14
 MODE_ZONE = "zone"
 MODE_DEVICE = "device"
 QUIT_LABEL = "Quit"
 
+#: fields that make a graph entry meaningful; all-null means blank.
+BLANK_GRAPH_FIELDS = ("device", "kind", "name", "type", "zone")
+
 _KEY_F10 = getattr(curses, "KEY_F10", 1237)
 _KEY_F10_ALT = 1237
 _KEY_INSERT = getattr(curses, "KEY_IC", 331)
-_KEY_F9 = getattr(curses, "KEY_F9", 1235)
+_KEY_F7 = getattr(curses, "KEY_F7", 1236)
+_KEY_F8 = getattr(curses, "KEY_F8", 1238)
 _KEY_F3 = getattr(curses, "KEY_F3", 1231)
 _KEY_F4 = getattr(curses, "KEY_F4", 1232)
 _KEY_F5 = getattr(curses, "KEY_F5", 1233)
 _KEY_F6 = getattr(curses, "KEY_F6", 1234)
 _KEY_BTAB = getattr(curses, "KEY_BTAB", 273)
+_KEY_DEL = getattr(curses, "KEY_DC", 330)
 
 
 # ---------------------------------------------------------------------------
@@ -223,8 +232,43 @@ class ThirdStageState:
         if name not in self.eliminated:
             self.eliminated.append(name)
 
+    def restore(self, name: str) -> None:
+        """Undo elimination when a committed Device assignment is deleted."""
+        if name in self.eliminated:
+            self.eliminated.remove(name)
+        if name not in self.remaining:
+            self.remaining.append(name)
+            if name in self.discovered:
+                order = {n: i for i, n in enumerate(self.discovered)}
+                self.remaining.sort(key=lambda n: order.get(n, len(order)))
+
     def next_remaining_for_line(self) -> list[str]:
         return list(self.remaining)
+
+    def delete_current_assignment(self) -> bool:
+        """Delete the current assignment row; the last row is cleared.
+
+        Returns True when a row was removed, False when the last row of the
+        subtopology was only cleared.
+        """
+        sub = self.cur_subtopology()
+        if sub is None:
+            return False
+        if not sub.assignments:
+            sub.assignments.append(Assignment())
+        at = min(self.current_assignment, len(sub.assignments) - 1)
+        row = sub.assignments[at]
+        if row.kind == MODE_DEVICE and (row.device or row.name):
+            self.restore(row.device or row.name)
+        if len(sub.assignments) > 1:
+            sub.assignments.pop(at)
+            self.current_assignment = min(at, len(sub.assignments) - 1)
+            return True
+        row.kind = None
+        row.name = None
+        row.zone = None
+        row.device = None
+        return False
 
     def cur_topology(self) -> Topology | None:
         if not self.topologies:
@@ -259,21 +303,39 @@ def render_col1(
     return f"{name} ({e.get('status') or 'unknown'}, {e.get('type') or 'ether'}, {e.get('foreign') or 'none'})"
 
 
+def _subtopology_kind(s: Mapping[str, Any]) -> str | None:
+    """Kind of the subtopology value; an assignment wins over topology kind."""
+    for a in (s.get("assignments") or []):
+        kind = a.get("kind") or a.get("type")
+        if kind:
+            return str(kind)
+    kind = s.get("kind") or s.get("type")
+    if kind:
+        return str(kind)
+    if s.get("zone") and not s.get("device"):
+        return MODE_ZONE
+    if s.get("device"):
+        return MODE_DEVICE
+    return s.get("topology_kind")
+
+
 def render_subtopology_col2(s: Mapping[str, Any], name: str) -> str:
     """col-2 = value provided by 4th column (data-entry) of 2nd UX stage.
 
-    NOT a duplicate of topology. no key=; `name (zone)` for zones.
+    NOT a duplicate of topology. no key=; `name (zone)` only for zones.
     """
     # stage-2 col-4 assignment value (name/zone/device); `name` arg is that
     # value; do NOT fall back to s.get("name") (that's the topology name!).
+    kind = _subtopology_kind(s)
     val = (
-        s.get("col4") or s.get("assignment") or s.get("value")
-        or s.get("zone") or s.get("device") or name or ""
+        s.get("col4") or s.get("assignment") or s.get("value") or name or ""
     )
-    kind = s.get("kind") or s.get("type") or s.get("topology_kind")
-    if kind == MODE_ZONE or (s.get("zone") and not s.get("device")):
-        return f"{val} (zone)"
-    return str(val)
+    if kind == MODE_ZONE:
+        val = s.get("zone") or val
+        return f"{val} (zone)" if val else ""
+    if kind == MODE_DEVICE:
+        return str(s.get("device") or val)
+    return str(s.get("zone") or s.get("device") or val)
 
 
 def prepare(
@@ -282,6 +344,7 @@ def prepare(
     *,
     discovered_inventory: Sequence[Any] | None = None,
     timeout: float = 5.0,
+    third_stage_result: Mapping[str, Any] | None = None,
 ) -> ThirdStageState:
     """Reuse stage-1 + stage-2 + SHARED discovered inventory; no rediscovery.
 
@@ -360,17 +423,7 @@ def prepare(
             or sg.get("topology")
             or ""
         )
-        # col-4 value from stage-2 (4th-column data-entry field)
-        sname = _subtopology_value(sg)
-        parent_topo = pname
         ptopo = parent
-        sub = Subtopology(
-            name=sname,
-            parent_topology=ptopo or pname,
-            col2=render_subtopology_col2(sg, sname),
-            source=dict(sg),
-            assignments=[Assignment()],
-        )
         # attach to parent topology if findable; preserve parent association
         target = None
         for t in topologies:
@@ -390,13 +443,28 @@ def prepare(
                     break
         if target is None:
             target = topologies[-1] if topologies else None
-        if target is not None:
-            # stage-2 `topology_row` first assignment info -> subtopology row; remember source assignment
-            sub.source = {
-                **sub.source,
-                "_stage2_assignments": sg.get("assignments") or [],
+        if target is None:
+            continue
+        # EVERY stage-2 assignment becomes a subtopology, in order.
+        for sname, skind, assignment in _subtopology_entries(sg):
+            entry_source = {
+                k: v for k, v in sg.items() if k != "assignments"
             }
-            target.subtopologies.append(sub)
+            entry_source["kind"] = skind
+            entry_source["col4"] = sname
+            target.subtopologies.append(
+                Subtopology(
+                    name=sname,
+                    parent_topology=ptopo or pname,
+                    col2=render_subtopology_col2(entry_source, sname),
+                    source={
+                        **dict(sg),
+                        "_stage2_assignment": dict(assignment),
+                        "_stage2_assignments": sg.get("assignments") or [],
+                    },
+                    assignments=[Assignment()],
+                )
+            )
     # also stage-2 `topology_groups` nesting `subtopologies`
     for sg in second_groups:
         for sub in sg.get("subtopologies") or []:
@@ -419,6 +487,38 @@ def prepare(
                             assignments=[Assignment()],
                         )
                     )
+    if third_stage_result:
+        prior_topologies = (
+            third_stage_result.get("third_stage_topology")
+            or third_stage_result.get("topologies")
+            or []
+        )
+        prior_assignments: dict[tuple[str, str], list[Any]] = {}
+        for pt in prior_topologies:
+            for ps in pt.get("subtopologies") or []:
+                prior_assignments[
+                    (str(pt.get("name")), str(ps.get("name")))
+                ] = list(ps.get("assignments") or [])
+        for topology in topologies:
+            for sub in topology.subtopologies:
+                restored = [
+                    Assignment(
+                        kind=a.get("kind") or a.get("type"),
+                        name=a.get("name"),
+                        zone=a.get("zone"),
+                        device=a.get("device"),
+                    )
+                    for a in prior_assignments.get(
+                        (topology.name, sub.name), []
+                    )
+                    if isinstance(a, Mapping)
+                ]
+                if restored:
+                    sub.assignments = restored
+        if third_stage_result.get("remaining") is not None:
+            remaining = list(third_stage_result["remaining"])
+        if third_stage_result.get("eliminated") is not None:
+            eliminated = list(third_stage_result["eliminated"])
     # ensure subtopologies for topologies without any (each topology may have subtopologies; preserve)
     return ThirdStageState(
         discovered=discovered,
@@ -433,14 +533,41 @@ def prepare(
 
 
 
+def _subtopology_entries(
+    sg: Mapping[str, Any],
+) -> list[tuple[str, str | None, Mapping[str, Any]]]:
+    """One (value, kind, assignment) entry per stage-2 assignment.
+
+    A stage-2 topology group can hold many Zone/Device assignments; each
+    becomes its own subtopology in stage 3, preserving order. A group with
+    no assignments falls back to its single derived subtopology value.
+    """
+    entries: list[tuple[str, str | None, Mapping[str, Any]]] = []
+    for a in (sg.get("assignments") or []):
+        kind = a.get("kind") or a.get("type")
+        if not kind:
+            continue
+        v = a.get("name")
+        if not v:
+            v = a.get("zone") if kind == MODE_ZONE else a.get("device")
+        if v:
+            entries.append((str(v), str(kind), a))
+    if entries:
+        return entries
+    return [(_subtopology_value(sg), _subtopology_kind(sg), {})]
+
+
 def _subtopology_value(sg: Mapping[str, Any]) -> str:
     """Subtopology = value provided by 4th column (data-entry) of 2nd UX stage.
 
     NOT a duplicate of topology. Assignment value (zone label / interface).
     """
     for a in (sg.get("assignments") or []):
-        if a.get("kind") or a.get("type"):
-            v = a.get("name") or a.get("zone") or a.get("device")
+        kind = a.get("kind") or a.get("type")
+        if kind:
+            v = a.get("name")
+            if not v:
+                v = a.get("zone") if kind == MODE_ZONE else a.get("device")
             if v:
                 return str(v)
     # explicit 4th-column keys
@@ -508,21 +635,30 @@ def _filter_devices(names, search, iface_map):
     ]
 
 
+def _subtopology_device(sub: Subtopology | None) -> str | None:
+    """Device assigned to this subtopology, if it is a Device assignment."""
+    if sub is None:
+        return None
+    assignment = sub.source.get("_stage2_assignment") or {}
+    kind = assignment.get("kind") or assignment.get("type")
+    if kind == MODE_DEVICE:
+        return str(assignment.get("device") or assignment.get("name") or sub.name)
+    kind = sub.source.get("kind") or sub.source.get("mode")
+    if kind == MODE_DEVICE:
+        return str(sub.source.get("device") or sub.name)
+    return None
+
+
 def device_pulldown_items(state: ThirdStageState, search: str) -> list[str]:
     """eligible non-eliminated + strict packet-traversal + compatibility."""
     remaining = _filter_devices(
         state.next_remaining_for_line(), search, state.iface_map
     )
     sub = state.cur_subtopology()
-    # topology device for compatibility if subtopology/parent is a device
+    # device of the subtopology (or parent topology) for compatibility
     cur_topo = state.cur_topology()
-    cur_dev = None
-    if (
-        sub is not None
-        and (sub.source.get("kind") or sub.source.get("mode")) == MODE_DEVICE
-    ):
-        cur_dev = sub.name
-    elif cur_topo is not None and cur_topo.name in state.iface_map:
+    cur_dev = _subtopology_device(sub)
+    if cur_dev is None and cur_topo is not None and cur_topo.name in state.iface_map:
         cur_dev = cur_topo.name
     topo_device = state.iface_map.get(cur_dev) if cur_dev else None
     if cur_dev and topo_device is not None and not _identify.is_stackable(topo_device):
@@ -623,7 +759,7 @@ def _draw(
             curses.A_BOLD | curses.A_UNDERLINE,
         )
     _safe_addstr(stdscr, hdr + 1, 1, "─" * (w - 2))
-    for yy in range(hdr + 1, h - 1):
+    for yy in range(hdr + 1, h - 2):
         for sep in (x1 + w1, x2 + w2, x3 + w3, x4 + w4):
             _safe_addstr(stdscr, yy, sep, "│")
 
@@ -633,63 +769,87 @@ def _draw(
         if row >= h - 2:
             break
         is_cur_topo = ti == cur_topology
+        topo_row = row
         used1 = _add_wrapped(
             stdscr,
-            row,
+            topo_row,
             x1,
             w1,
             topo.col1,
             curses.A_REVERSE if is_cur_topo else curses.A_DIM,
         )
-        # subtopologies
-        if not topo.subtopologies:
-            _safe_addstr(stdscr, row, x2, "", curses.A_DIM)
-        base = row
+        # subtopologies; each subtopology owns all of its assignment rows
         subs = topo.subtopologies or [
             Subtopology(
                 name="", parent_topology=topo.name, col2="", assignments=[Assignment()]
             )
         ]
+        sub_row = topo_row
         for si, sub in enumerate(subs):
-            ry = base + si
-            if ry >= h - 2:
+            if sub_row >= h - 2:
                 break
-            _safe_addstr(
+            is_cur_sub = is_cur_topo and si == state.current_subtopology
+            used2 = _add_wrapped(
                 stdscr,
-                ry,
+                sub_row,
                 x2,
+                w2,
                 sub.col2,
-                (
-                    curses.A_DIM
-                    if not (is_cur_topo and si == state.current_subtopology)
-                    else 0
-                ),
+                0 if is_cur_sub else curses.A_DIM,
             )
-            _draw_assignments(
+            used_assign = _draw_assignments(
                 stdscr,
-                ry,
+                sub_row,
                 x3,
                 x4,
                 x5,
                 sub,
-                is_cur_topo and si == state.current_subtopology,
+                is_cur_sub,
                 state,
                 mode,
                 col,
                 zone_text,
-                device_index,
-                top,
-                search,
                 h,
             )
-        row = base + max(used1, len(subs))
+            sub_row += max(used2, used_assign)
+        row = max(topo_row + used1, sub_row)
         if row < h - 1:  # SEPARATOR row, spans all 5 cols
             _safe_addstr(stdscr, row, x1, " " * (w - 2))
         row += 1
 
+    # ---- current assignment column-5 pull-down (device) ----
+    if mode == MODE_DEVICE and state.cur_subtopology() is not None:
+        filtered = device_pulldown_items(state, search)
+        list_y = min(row if row > 0 else hdr + 3, h - 3)
+        list_h = max(1, h - list_y - 2)
+        n = len(filtered) + 1
+        for i in range(list_h):
+            idx = top + i
+            if idx >= n:
+                break
+            if idx < len(filtered):
+                nm = filtered[idx]
+                txt = (
+                    _iface.annotate(state.iface_map[nm])
+                    if nm in state.iface_map
+                    else nm
+                )
+            else:
+                txt = QUIT_LABEL
+            _safe_addstr(
+                stdscr,
+                list_y + i,
+                x5,
+                "  " + txt,
+                curses.A_REVERSE if idx == device_index else 0,
+            )
+
+    # ---- TWO-line status bar ----
+    line1, line2 = _first.footer_lines(footer)
+    _safe_addstr(stdscr, h - 2, 0, " " * (w - 1))
+    _safe_addstr(stdscr, h - 2, 0, line1, curses.A_REVERSE)
     _safe_addstr(stdscr, h - 1, 0, " " * (w - 1))
-    f10 = "F10 Exit-all→JSON"
-    _safe_addstr(stdscr, h - 1, 0, footer + f"   [{status}]   {f10}", curses.A_REVERSE)
+    _safe_addstr(stdscr, h - 1, 0, line2, curses.A_REVERSE)
     stdscr.refresh()
 
 
@@ -705,16 +865,16 @@ def _draw_assignments(
     mode,
     col,
     zone_text,
-    device_index,
-    top,
-    search,
     h,
 ):
+    """Draw every assignment row of a subtopology; return rows used."""
     assignments = sub.assignments or [Assignment()]
+    used = 0
     for ai, a in enumerate(assignments):
         ry2 = ry + ai
         if ry2 >= h - 2:
             break
+        used = ai + 1
         cur_row = is_cur and ai == state.current_assignment
         az = "(o)" if a.kind == MODE_ZONE or (cur_row and mode == MODE_ZONE) else "( )"
         ad = (
@@ -731,31 +891,9 @@ def _draw_assignments(
             _safe_addstr(stdscr, ry2, x5, f"[{zone_text:<{ZONE_MAX_LEN}}]", c5)
         elif cur_row and mode == MODE_DEVICE:
             _safe_addstr(stdscr, ry2, x5, "▼", c5)
-            filtered = device_pulldown_items(state, search)
-            list_h = max(1, h - (ry2 + 1) - 1)
-            n = len(filtered) + 1
-            for i in range(list_h):
-                idx = top + i
-                if idx >= n:
-                    break
-                if idx < len(filtered):
-                    nm = filtered[idx]
-                    txt = (
-                        _iface.annotate(state.iface_map[nm])
-                        if nm in state.iface_map
-                        else nm
-                    )
-                else:
-                    txt = QUIT_LABEL
-                _safe_addstr(
-                    stdscr,
-                    ry2 + 1 + i,
-                    x5,
-                    "  " + txt,
-                    curses.A_REVERSE if idx == device_index else 0,
-                )
         else:
             _safe_addstr(stdscr, ry2, x5, (a.name or ""), c5)
+    return max(1, used)
 
 
 def _input_search(stdscr, prompt):
@@ -783,7 +921,7 @@ def _input_search(stdscr, prompt):
 
 def _list_height(stdscr):
     h, _w = stdscr.getmaxyx()
-    return max(1, h - 12)
+    return max(1, h - 13)
 
 
 def _f10_eligible(state, mode, zone_text, device_index, search):
@@ -850,7 +988,7 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
         key = stdscr.getch()
 
         if key == 27:
-            raise SystemExit(1)   # ESC quit straight to exit(1); no JSON output
+            raise SystemExit(0)   # ESC quit straight to exit(0); no JSON output
         if (
             key in (ord("q"), ord("Q"))
             and col == 4
@@ -860,6 +998,19 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             action = "quit"
             cancelled = False
             break
+
+        if key == _KEY_DEL:
+            # DEL deletes the assignment row at the cursor. The last row of
+            # a subtopology cannot be deleted: clear it instead.
+            if state.cur_subtopology() is not None:
+                state.delete_current_assignment()
+            mode = None
+            zone_text = ""
+            search = ""
+            device_index = 0
+            top = 0
+            col = 2
+            continue
 
         editing_zone = col == 4 and mode == MODE_ZONE
         # nav (h/j/k/l ordinary text while editing zone)
@@ -871,6 +1022,9 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             continue
         if key == ord("\t"):
             col = (col + 1) % 5
+            continue
+        if key == _KEY_BTAB:
+            col = (col - 1) % 5
             continue
         if not editing_zone:
             if key == ord("h"):
@@ -913,8 +1067,6 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             if key in (curses.KEY_BACKSPACE, 127, 8):
                 zone_text = zone_text[:-1]
                 continue
-            if key == curses.KEY_DC:
-                continue
             if 32 <= key <= 126:
                 c = chr(key)
                 if c.isspace():
@@ -928,27 +1080,39 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
         _topo = state.cur_topology()
         _nsubs = len(_topo.subtopologies) if _topo else 0
         if key == _KEY_F3:
-            if _nsubs: state.current_subtopology = (state.current_subtopology - 1) % _nsubs
-            state.current_assignment = 0; col = 2; continue
-        if key == _KEY_F4:
-            if _nsubs: state.current_subtopology = (state.current_subtopology + 1) % _nsubs
-            state.current_assignment = 0; col = 2; continue
-        if key == _KEY_F5:
             if state.topologies:
                 state.current_topology = (state.current_topology - 1) % len(state.topologies)
                 state.current_subtopology = 0; state.current_assignment = 0; col = 2
+            mode = None; zone_text = ""; top = 0; search = ""; device_index = 0
             continue
-        if key == _KEY_F6:
+        if key == _KEY_F4:
             if state.topologies:
                 state.current_topology = (state.current_topology + 1) % len(state.topologies)
                 state.current_subtopology = 0; state.current_assignment = 0; col = 2
+            mode = None; zone_text = ""; top = 0; search = ""; device_index = 0
             continue
-        # F10 remapped: total EXIT of all stages -> generate final JSON output
+        if key == _KEY_F5:
+            if _nsubs: state.current_subtopology = (state.current_subtopology - 1) % _nsubs
+            state.current_assignment = 0; col = 2
+            mode = None; zone_text = ""; top = 0; search = ""; device_index = 0
+            continue
+        if key == _KEY_F6:
+            if _nsubs: state.current_subtopology = (state.current_subtopology + 1) % _nsubs
+            state.current_assignment = 0; col = 2
+            mode = None; zone_text = ""; top = 0; search = ""; device_index = 0
+            continue
+        # F10: total EXIT of all stages -> final JSON + directed-graph tree
         if key == _KEY_F10 or key == _KEY_F10_ALT:
-            raise TotalExit()
-        # F9 at final stage: nothing (F9 not in final UX stage status bar)
-        if key == _KEY_F9:
-            continue
+            raise TotalExit(
+                _result(
+                    state, title=title, footer=footer,
+                    action="exit", cancelled=False,
+                )
+            )
+        if key == _KEY_F7:
+            action = "prev"; cancelled = False; break   # F7: previous stage
+        if key == _KEY_F8:
+            continue                                    # F8: last stage, no next
 
         if key in (curses.KEY_ENTER, 10, 13):
             if col == 2:
@@ -1099,13 +1263,19 @@ def _result(state, *, title, footer, action, cancelled):
 
 
 
+def is_blank_graph_entry(entry: Mapping[str, Any]) -> bool:
+    """True when device/kind/name/type/zone are all null/empty."""
+    return all(entry.get(f) in (None, "") for f in BLANK_GRAPH_FIELDS)
+
+
 def _build_directed_graph(state, topologies, subtopologies, assignments):
     """Directed graph tree of all 3 stages' devices/zones; saved as JSON.
 
     Nodes: topology / subtopology / assignment / interface. Edges (directed):
     `contains`, `parent->child`, `assigned`, `lower->upper`/`upper->lower`
     (interface stacking from src/discovery.py), stage linkage. Not inferred
-    from visual layout; nothing written intermediate.
+    from visual layout; nothing written intermediate. Blank/undefined rows
+    and edges to missing nodes are removed.
     """
     nodes: list[dict] = []
     edges: list[dict] = []
@@ -1128,9 +1298,16 @@ def _build_directed_graph(state, topologies, subtopologies, assignments):
             # stage-2 source counterpart -> stage-3 subtopology
             edges.append({"from": nid("subtopology", s["name"]), "to": sid, "type": "from-stage-2"})
             for ai, a in enumerate(s.get("assignments", [])):
-                if not a.get("kind"):
+                if is_blank_graph_entry(a):
                     continue
-                aid = add_node("assignment", a.get("name"), parent_subtopology=s["name"], assignment_type=a.get("kind"))
+                aname = (
+                    a.get("name") or a.get("zone") or a.get("device")
+                    or a.get("kind")
+                )
+                aid = add_node(
+                    "assignment", aname, parent_subtopology=s["name"],
+                    assignment_type=a.get("kind") or a.get("type"),
+                )
                 edges.append({"from": sid, "to": aid, "type": "assigned", "assignment_type": a.get("kind")})
                 # device assignment -> interface node + lower/upper stacking edges
                 if a.get("kind") == MODE_DEVICE and a.get("device"):
@@ -1139,16 +1316,19 @@ def _build_directed_graph(state, topologies, subtopologies, assignments):
                     edges.append({"from": aid, "to": nid("interface", iname), "type": "device"})
     # interface stacking (lower<->upper) from src/discovery.py
     for name, topo in state.iface_map.items():
-        add_node("interface", name, kind=topo.kind, stackable=topo.stackable, topology=topo.topology, traversal=topo.traversal)
+        add_node("interface", name, interface_kind=topo.kind, stackable=topo.stackable, topology=topo.topology, traversal=topo.traversal)
         for (un, _ui) in getattr(topo, "upper_devices", ()) or ():
             edges.append({"from": nid("interface", name), "to": nid("interface", un), "type": "lower->upper"})
         for (ln, _li) in getattr(topo, "lower_devices", ()) or ():
             edges.append({"from": nid("interface", ln), "to": nid("interface", name), "type": "lower->upper"})
-    # de-dup nodes by id
+    # de-dup nodes by id; drop blank rows
     seen = set(); uniq_nodes = []
     for n in nodes:
-        if n["id"] not in seen:
+        if n["id"] not in seen and not is_blank_graph_entry(n):
             seen.add(n["id"]); uniq_nodes.append(n)
+    # drop edges whose endpoints are undefined/missing
+    known = {n["id"] for n in uniq_nodes}
+    edges = [e for e in edges if e.get("from") in known and e.get("to") in known]
     roots = [n["id"] for n in uniq_nodes if not any(e["to"] == n["id"] for e in edges)]
     return {
         "directed": True, "kind": "directed-graph-tree", "stages": [1, 2, 3],
@@ -1171,6 +1351,7 @@ def third_stage(
     *,
     stage1_result=None,
     stage2_result=None,
+    third_stage_result=None,
     discovered_inventory=None,
     timeout=5.0,
     no_color=False,
@@ -1181,6 +1362,7 @@ def third_stage(
         stage2_result,
         discovered_inventory=discovered_inventory,
         timeout=timeout,
+        third_stage_result=third_stage_result,
     )
     if _noninteractive:
         # total-exit: emit accumulated JSON without a new curses session
@@ -1217,6 +1399,15 @@ def main(argv=None):
         skip_earlier_stages=args.skip_earlier_stages,
     )
     sys.stdout.write(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    # F10: the tree is the very last thing printed.
+    if result.get("total_exit"):
+        graph = (
+            result.get("directed_graph_tree")
+            or result.get("directed_graph")
+            or {}
+        )
+        if graph:
+            _compilation.print_directed_graph_tree(graph)
     return 0
 
 
@@ -1230,37 +1421,71 @@ def run_all_stages(
     """
     stage1_result = {}
     stage2_result = {}
+    stage3_result = {}
     discovered_inventory = None
+    stage = 3 if skip_earlier_stages else 1
     try:
-        if not skip_earlier_stages:
-            stage1_result = _first.first_stage(
-                interfaces_override=interfaces_override, no_color=no_color, timeout=timeout
-            )
-            discovered_inventory = _shared_inventory(stage1_result, interfaces_override, timeout)
-            stage2_result = _second.second_stage(
-                first_stage_result=stage1_result,
-                interfaces_override=interfaces_override,
-                no_color=no_color,
-                timeout=timeout,
-            )
-        return third_stage(
-            stage1_result=stage1_result,
-            stage2_result=stage2_result,
-            discovered_inventory=discovered_inventory,
-            no_color=no_color,
-            timeout=timeout,
+        while True:
+            if stage == 1:
+                stage1_result = _first.first_stage(
+                    interfaces_override=interfaces_override,
+                    no_color=no_color,
+                    timeout=timeout,
+                    first_stage_result=stage1_result or None,
+                )
+                discovered_inventory = _shared_inventory(
+                    stage1_result, interfaces_override, timeout
+                )
+                if stage1_result.get("action") == "prev":
+                    continue                    # first stage: F7 does nothing
+                stage = 2
+            elif stage == 2:
+                stage2_result = _second.second_stage(
+                    first_stage_result=stage1_result,
+                    second_stage_result=stage2_result or None,
+                    interfaces_override=interfaces_override,
+                    no_color=no_color,
+                    timeout=timeout,
+                )
+                if stage2_result.get("action") == "prev":
+                    stage = 1
+                    continue
+                stage = 3
+            else:
+                stage3_result = third_stage(
+                    stage1_result=stage1_result,
+                    stage2_result=stage2_result,
+                    third_stage_result=stage3_result or None,
+                    discovered_inventory=discovered_inventory,
+                    no_color=no_color,
+                    timeout=timeout,
+                )
+                if stage3_result.get("action") == "prev" and not skip_earlier_stages:
+                    stage = 2
+                    continue
+                return stage3_result
+    except TotalExit as exc:
+        # F10 in ANY stage -> total exit of ALL stages -> final JSON
+        if exc.result:
+            stage3_result = exc.result
+        final = _final_json(
+            stage1_result, stage2_result, discovered_inventory,
+            stage3_result=stage3_result or None,
+            no_color=no_color, timeout=timeout,
         )
-    except TotalExit:
-        # F10 in ANY stage -> total exit of ALL stages -> generate final JSON
-        final = _final_json(stage1_result, stage2_result, discovered_inventory,
-                            no_color=no_color, timeout=timeout)
         final["total_exit"] = True
         final["f10_total_exit"] = True
+        final["total_exit_stage"] = stage
         return final
 
 
-def _final_json(stage1_result, stage2_result, discovered_inventory, *, no_color, timeout):
+def _final_json(
+    stage1_result, stage2_result, discovered_inventory, *,
+    stage3_result=None, no_color, timeout,
+):
     """Generate final JSON output (nothing saved) for total-exit."""
+    if stage3_result:
+        return _jsonable(stage3_result)
     try:
         return third_stage(
             stage1_result=stage1_result, stage2_result=stage2_result,

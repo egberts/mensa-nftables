@@ -19,6 +19,7 @@ First line, then more lines with the same layout.
 ## What you can do
 **Zone:** type a label. No spaces. **Max 14 letters.** Backspace. Echo. `h j k l` are letters here. **Empty + ENTER = nothing.** Valid + ENTER = next line. 
 **Device:** pull-down of unused, eligible interfaces. ENTER picks it, removes it, next line. Empty is OK. 
+**DEL:** delete the row at the cursor (clear its radio/data). If the current row is empty, delete the last committed row; the last row is cleared, not removed. 
 
 ## Output
 JSON first-stage topology (`first_stage_topology`, `zones`, `devices`, `remaining`, `eliminated`, `discovered`, …). Goes to stage 2.

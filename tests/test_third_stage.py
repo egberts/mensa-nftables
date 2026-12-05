@@ -37,6 +37,15 @@ class TestLayout(unittest.TestCase):
     def test_zone_max_len(self):
         self.assertEqual(ts.ZONE_MAX_LEN, 14)
 
+    def test_two_line_status_bar(self):
+        self.assertEqual(len(ts.FOOTER.splitlines()), 2)
+        line1, line2 = ts._first.footer_lines(ts.FOOTER)
+        self.assertIn("F3", line1)
+        self.assertIn("F5", line1)
+        self.assertIn("F7", line1)
+        self.assertIn("F10", line2)
+        self.assertNotIn("F9", ts.FOOTER)
+
 
 class TestPrepare(unittest.TestCase):
     def test_no_rediscovery_uses_shared_inventory(self):
@@ -78,6 +87,67 @@ class TestPrepare(unittest.TestCase):
         self.assertNotEqual(subs[0].name, subs[0].parent_topology)
         self.assertTrue(any(s.parent_topology for s in subs))
 
+    def test_every_stage2_assignment_becomes_subtopology(self):
+        s1 = {
+            "first_stage_topology": [
+                {"kind": "zone", "name": "HOMENET", "zone": "HOMENET"}
+            ]
+        }
+        s2 = {
+            "topology_groups": [
+                {
+                    "name": "HOMENET",
+                    "parent_topology": "HOMENET",
+                    "topology_kind": "zone",
+                    "assignments": [
+                        {"kind": "device", "name": "eth0", "device": "eth0"},
+                        {"kind": "device", "name": "virbr1", "device": "virbr1"},
+                        {"kind": "device", "name": "wlan0", "device": "wlan0"},
+                    ],
+                }
+            ]
+        }
+        st = ts.prepare(s1, s2, discovered_inventory=[])
+        subs = st.topologies[0].subtopologies
+        self.assertEqual([s.name for s in subs], ["eth0", "virbr1", "wlan0"])
+        # Device subtopologies are not tagged "(zone)".
+        self.assertEqual([s.col2 for s in subs], ["eth0", "virbr1", "wlan0"])
+
+    def test_restore_prior_stage3_result(self):
+        sub = ts.Subtopology(
+            name="s", parent_topology="t", col2="s", assignments=[]
+        )
+        st = ts.ThirdStageState(
+            discovered=["eth0"],
+            remaining=["eth0"],
+            topologies=[ts.Topology(name="t", col1="t", subtopologies=[sub])],
+        )
+        sub.assignments = [
+            ts.Assignment(kind=ts.MODE_ZONE, name="z", zone="z")
+        ]
+        prior = ts._result(
+            st, title="t", footer="f", action="next", cancelled=False
+        )
+        restored = ts.prepare(
+            {"first_stage_topology": [{"kind": "zone", "name": "t", "zone": "t"}]},
+            {
+                "topology_groups": [
+                    {
+                        "name": "t",
+                        "parent_topology": "t",
+                        "assignments": [
+                            {"kind": "zone", "name": "s", "zone": "s"}
+                        ],
+                    }
+                ]
+            },
+            discovered_inventory=[_iface.InterfaceTopology(name="eth0")],
+            third_stage_result=prior,
+        )
+        sub_restored = restored.topologies[0].subtopologies[0]
+        self.assertEqual(sub_restored.name, "s")
+        self.assertEqual(sub_restored.assignments[0].name, "z")
+
     def test_subtopology_assignments_belong_to_subtopology(self):
         s1 = {"first_stage_topology": [{"kind": "zone", "name": "dmz", "zone": "dmz"}]}
         s2 = {
@@ -117,6 +187,30 @@ class TestPrepare(unittest.TestCase):
             ts.render_subtopology_col2({"kind": "device", "name": "eth0"}, "eth0"),
             "eth0",
         )
+        # assignment kind wins over the parent topology kind: a Device
+        # assignment under a Zone topology is NOT tagged "(zone)".
+        self.assertEqual(
+            ts.render_subtopology_col2(
+                {
+                    "topology_kind": "zone",
+                    "assignments": [
+                        {"kind": "device", "name": "eth0", "device": "eth0"}
+                    ],
+                },
+                "eth0",
+            ),
+            "eth0",
+        )
+        self.assertEqual(
+            ts.render_subtopology_col2(
+                {
+                    "topology_kind": "device",
+                    "assignments": [{"kind": "zone", "name": "dmz", "zone": "dmz"}],
+                },
+                "dmz",
+            ),
+            "dmz (zone)",
+        )
 
 
 class TestAssignments(unittest.TestCase):
@@ -137,6 +231,30 @@ class TestAssignments(unittest.TestCase):
         self.assertIn("unassigned", d)
         self.assertIn("standalone_zone", d)
 
+    def test_delete_assignment_row_and_clear_last(self):
+        sub = ts.Subtopology(
+            name="s", parent_topology="t", col2="s",
+            assignments=[
+                ts.Assignment(kind=ts.MODE_DEVICE, name="eth0", device="eth0"),
+                ts.Assignment(kind=ts.MODE_ZONE, name="z", zone="z"),
+            ],
+        )
+        st = ts.ThirdStageState(
+            discovered=["eth0"],
+            remaining=[],
+            eliminated=["eth0"],
+            iface_map={"eth0": _iface.InterfaceTopology(name="eth0")},
+            topologies=[ts.Topology(name="t", col1="t", subtopologies=[sub])],
+        )
+        self.assertTrue(st.delete_current_assignment())
+        self.assertEqual(len(sub.assignments), 1)
+        self.assertEqual(st.remaining, ["eth0"])  # restored
+        # last row of the subtopology: cleared, not removed
+        self.assertFalse(st.delete_current_assignment())
+        self.assertEqual(len(sub.assignments), 1)
+        self.assertIsNone(sub.assignments[0].kind)
+        self.assertIsNone(sub.assignments[0].name)
+
     def test_unassigned_subtopology_in_output(self):
         sub = ts.Subtopology(
             name="s", parent_topology="t", col2="s", assignments=[ts.Assignment()]
@@ -145,6 +263,156 @@ class TestAssignments(unittest.TestCase):
 
     def test_stackable_interfaces_only(self):
         self.assertFalse(_identify.is_stackable({"kind": "zone", "name": "dmz"}))
+
+
+class _FakeWin:
+    """Minimal curses window for layout tests."""
+
+    def __init__(self, h=24, w=120):
+        self.h, self.w = h, w
+        self.text: dict[tuple[int, int], str] = {}
+
+    def getmaxyx(self):
+        return self.h, self.w
+
+    def erase(self):
+        self.text.clear()
+
+    def refresh(self):
+        pass
+
+    def addnstr(self, y, x, text, n, attr=0):
+        if 0 <= y < self.h and 0 <= x < self.w:
+            self.text[(y, x)] = str(text)[:n]
+
+
+class TestMultipleAssignments(unittest.TestCase):
+    def _sub(self, name, n):
+        return ts.Subtopology(
+            name=name,
+            parent_topology="t",
+            col2=name,
+            assignments=[ts.Assignment(kind=ts.MODE_ZONE, name=f"{name}{i}") for i in range(n)],
+        )
+
+    def test_draw_assignments_returns_all_rows(self):
+        sub = self._sub("s", 3)
+        st = ts.ThirdStageState()
+        win = _FakeWin()
+        used = ts._draw_assignments(win, 3, 10, 17, 24, sub, True, st, None, 2, "", 24)
+        self.assertEqual(used, 3)
+        self.assertEqual(win.text[(3, 24)], "s0")
+        self.assertEqual(win.text[(4, 24)], "s1")
+        self.assertEqual(win.text[(5, 24)], "s2")
+
+    def test_next_subtopology_pushed_below_assignment_rows(self):
+        st = ts.ThirdStageState(
+            topologies=[
+                ts.Topology(
+                    name="t",
+                    col1="t",
+                    subtopologies=[self._sub("s1", 3), self._sub("s2", 1)],
+                )
+            ]
+        )
+        win = _FakeWin()
+        ts._draw(
+            win,
+            title="t",
+            footer="f",
+            state=st,
+            mode=None,
+            col=2,
+            zone_text="",
+            device_index=0,
+            top=0,
+            search="",
+            status="",
+        )
+        s1_y = next(y for (y, x), txt in win.text.items() if x == 32 and txt == "s1")
+        s2_y = next(y for (y, x), txt in win.text.items() if x == 32 and txt == "s2")
+        self.assertEqual(s2_y, s1_y + 3)  # 3 assignment rows of s1
+
+
+class TestSubtopologyDeviceEligibility(unittest.TestCase):
+    def _topo(self, name, kind, lowers=(), uppers=()):
+        return _iface.InterfaceTopology(
+            name=name,
+            kind=kind,
+            stackable=True,
+            lower_devices=tuple(_iface.DeviceRef(n) for n in lowers),
+            upper_devices=tuple(_iface.DeviceRef(n) for n in uppers),
+        )
+
+    def test_vnet_only_under_its_virbr(self):
+        inv = {
+            "virbr0": self._topo("virbr0", "bridge", lowers=("vnet6",)),
+            "virbr1": self._topo("virbr1", "bridge", lowers=("vnet7",)),
+            "vnet6": self._topo("vnet6", "ether", uppers=("virbr0",)),
+            "vnet7": self._topo("vnet7", "ether", uppers=("virbr1",)),
+            "eth0": self._topo("eth0", "ether"),
+        }
+        sub = ts.Subtopology(
+            name="virbr0",
+            parent_topology="t",
+            col2="virbr0",
+            source={
+                "_stage2_assignment": {
+                    "kind": "device",
+                    "name": "virbr0",
+                    "device": "virbr0",
+                }
+            },
+            assignments=[ts.Assignment()],
+        )
+        st = ts.ThirdStageState(
+            discovered=list(inv),
+            remaining=list(inv),
+            iface_map=inv,
+            topologies=[ts.Topology(name="t", col1="t", subtopologies=[sub])],
+        )
+        items = ts.device_pulldown_items(st, "")
+        self.assertIn("vnet6", items)
+        self.assertNotIn("vnet7", items)
+        self.assertNotIn("eth0", items)  # not a port of virbr0
+
+
+class TestDirectedGraphCleanup(unittest.TestCase):
+    def test_blank_entries(self):
+        self.assertTrue(
+            ts.is_blank_graph_entry(
+                {"device": None, "kind": None, "name": None, "type": None, "zone": None}
+            )
+        )
+        self.assertFalse(ts.is_blank_graph_entry({"kind": "zone", "name": "z"}))
+
+    def test_blank_rows_and_undefined_edges_removed(self):
+        sub = ts.Subtopology(
+            name="s",
+            parent_topology="t",
+            col2="s",
+            assignments=[
+                ts.Assignment(),  # blank row
+                ts.Assignment(kind=ts.MODE_ZONE, name="z", zone="z"),
+            ],
+        )
+        st = ts.ThirdStageState(iface_map={})
+        topologies = [
+            ts.Topology(name="t", col1="t", subtopologies=[sub]).to_dict()
+        ]
+        graph = ts._build_directed_graph(
+            st,
+            topologies,
+            [sub.to_dict()],
+            [a.to_dict() for a in sub.assignments if a.kind],
+        )
+        ids = {n["id"] for n in graph["nodes"]}
+        self.assertNotIn("assignment:None", ids)
+        for node in graph["nodes"]:
+            self.assertFalse(ts.is_blank_graph_entry(node))
+        for edge in graph["edges"]:
+            self.assertIn(edge["from"], ids)
+            self.assertIn(edge["to"], ids)
 
 
 class TestEligibility(unittest.TestCase):

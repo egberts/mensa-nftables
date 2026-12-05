@@ -48,11 +48,13 @@ Per-line behavior (revised DESIGN-TUI.md)
 
 Keystroke convention (Debian / menuconfig style)
 ------------------------------------------------
-- ←/→ or h/l move column · ↑/↓ or k/j move/scroll · Tab next field
+- ←/→ or h/l move column · ↑/↓ or k/j move/scroll
+- Tab skip field · Shift-Tab previous field
 - Space toggle radio (Zone vs Device, either-or)
 - type in col-3 edit zone textbox (non-whitespace, max 14)
-- Enter confirm/next line (empty Zone + ENTER does nothing)
-- / search (pull-down) · F10 quit · `Quit` quit · Esc cancel
+- Enter save cell/next field (empty Zone + ENTER does nothing)
+- / search (pull-down) · DEL delete/clear row · F8 next stage · F10 save-exit
+- `Quit` quit · Esc quit (exit 0, no JSON)
 
 JSON output: `{"configuration": {...}, "first_stage_topology": [...],
 "topology": [...], "lines": [...], "zone_or_device...", "interfaces",
@@ -86,8 +88,8 @@ HEADER_TITLE = "Mensa Nftables"
 COLUMN_HEADERS = ("Zone", "Device", "")
 HEADER = "Mensa Nftables"  # centered at render time
 FOOTER = (
-    "←/→ h/l col  ↑/↓ k/j move  Space radio Zone/Device  Tab field  Enter next-line  "
-    "/ search  F10 quit  Quit quit  Esc cancel  menuconfig"
+    "                                                              [Del] Delete row\n"
+    "                                            [F8] Next stage   [F10] Save-Exit"
 )
 ZONE_MAX_LEN = 14
 
@@ -98,11 +100,22 @@ MODE_DEVICE = "device"
 
 _KEY_F10 = getattr(curses, "KEY_F10", 1237)
 _KEY_F10_ALT = 1237
-_KEY_F9 = getattr(curses, "KEY_F9", 1235)
+_KEY_F7 = getattr(curses, "KEY_F7", 1236)
+_KEY_F8 = getattr(curses, "KEY_F8", 1238)
+_KEY_F3 = getattr(curses, "KEY_F3", 1231)
+_KEY_F4 = getattr(curses, "KEY_F4", 1232)
+_KEY_F5 = getattr(curses, "KEY_F5", 1233)
+_KEY_F6 = getattr(curses, "KEY_F6", 1234)
+_KEY_BTAB = getattr(curses, "KEY_BTAB", 273)
+_KEY_DEL = getattr(curses, "KEY_DC", 330)
 
 
 class TotalExit(Exception):
     """F10 in ANY stage: total exit of all stages -> generate final JSON output."""
+
+    def __init__(self, result: Mapping[str, Any] | None = None):
+        self.result = result
+        super().__init__("total exit")
 
 
 # ---------------------------------------------------------------------------
@@ -269,23 +282,87 @@ class FirstStageState:
         if name not in self.eliminated:
             self.eliminated.append(name)
 
+    def restore(self, name: str) -> None:
+        """Undo elimination when a committed Device row is deleted."""
+        if name in self.eliminated:
+            self.eliminated.remove(name)
+        if name not in self.remaining:
+            self.remaining.append(name)
+            if name in self.discovered:
+                order = {n: i for i, n in enumerate(self.discovered)}
+                self.remaining.sort(key=lambda n: order.get(n, len(order)))
+
     def next_remaining_for_line(self) -> list[str]:
         """For nth-line Device pulldown: non-eliminated (remaining) interfaces."""
         return list(self.remaining)
 
+    def delete_last_line(self) -> TopologyLine | None:
+        """Delete the last committed row; restore its eliminated device."""
+        if not self.lines:
+            return None
+        removed = self.lines.pop()
+        if removed.mode == MODE_DEVICE and removed.name:
+            self.restore(removed.name)
+        return removed
+
 
 def prepare(
-    override: Sequence[str] | None = None, timeout: float = 5.0
+    override: Sequence[str] | None = None,
+    timeout: float = 5.0,
+    first_stage_result: Mapping[str, Any] | None = None,
 ) -> FirstStageState:
-    """Discovery + separate elimination list."""
+    """Discovery + separate elimination list (optionally restore a prior run)."""
     interfaces = discover_interfaces(override=override, timeout=timeout)
     names = [i.name for i in interfaces]
+    if not first_stage_result:
+        return FirstStageState(
+            discovered=list(names),
+            remaining=list(names),
+            eliminated=[],
+            lines=[],
+            interfaces=interfaces,
+        )
+    discovered = [
+        str(n) for n in (first_stage_result.get("discovered") or names)
+    ]
+    eliminated = [str(n) for n in (first_stage_result.get("eliminated") or [])]
+    remaining = [
+        str(n)
+        for n in (
+            first_stage_result.get("remaining")
+            or [n for n in discovered if n not in eliminated]
+        )
+    ]
+    iface_by_name = {i.name: i for i in interfaces}
+    for n in discovered:
+        iface_by_name.setdefault(n, Interface(name=n))
+    lines: list[TopologyLine] = []
+    for entry in (
+        first_stage_result.get("first_stage_topology")
+        or first_stage_result.get("topology")
+        or []
+    ):
+        if not isinstance(entry, Mapping):
+            continue
+        mode = str(entry.get("kind") or entry.get("mode") or MODE_ZONE)
+        name = str(
+            entry.get("name") or entry.get("zone") or entry.get("device") or ""
+        )
+        lines.append(
+            TopologyLine(
+                mode=mode,
+                name=name,
+                zone=entry.get("zone"),
+                device=entry.get("device"),
+                user_defined=bool(entry.get("user_defined")),
+            )
+        )
     return FirstStageState(
-        discovered=list(names),
-        remaining=list(names),
-        eliminated=[],
-        lines=[],
-        interfaces=interfaces,
+        discovered=discovered,
+        remaining=remaining,
+        eliminated=eliminated,
+        lines=lines,
+        interfaces=[iface_by_name[n] for n in discovered if n in iface_by_name],
     )
 
 
@@ -447,6 +524,18 @@ def _centered(win, y, text, attr=0):
     _safe_addstr(win, y, x, text, attr)
 
 
+def footer_lines(footer: str | Sequence[str]) -> tuple[str, str]:
+    """Normalize a footer into the TWO-line status bar."""
+    if isinstance(footer, str):
+        parts = footer.splitlines()
+    else:
+        parts = [str(p) for p in footer]
+    return (
+        parts[0] if parts else "",
+        parts[1] if len(parts) > 1 else "",
+    )
+
+
 def _draw(
     stdscr,
     *,
@@ -484,7 +573,7 @@ def _draw(
         stdscr, hdr_y, col3_x, COLUMN_HEADERS[2], curses.A_BOLD | curses.A_UNDERLINE
     )
     _safe_addstr(stdscr, hdr_y + 1, 1, "─" * (w - 2))
-    for yy in range(hdr_y + 1, h - 1):
+    for yy in range(hdr_y + 1, h - 2):
         _safe_addstr(stdscr, yy, col1_w, "│")
         _safe_addstr(stdscr, yy, col1_w + col2_w + 1, "│")
 
@@ -532,8 +621,8 @@ def _draw(
         _safe_addstr(
             stdscr, cur_y, col3_x, "▼ " + (device_sel or "(choose interface)"), a3
         )
-        list_y = cur_y + 1
-        list_h = max(1, h - list_y - 1)
+        list_y = min(cur_y + 1, h - 3)
+        list_h = max(1, h - list_y - 2)
         remaining = state.next_remaining_for_line()
         filtered = _filter_devices(remaining, search, state.interfaces)
         iface_map = {i.name: i for i in state.interfaces}
@@ -570,14 +659,11 @@ def _draw(
         )
     _ = cur
 
+    line1, line2 = footer_lines(footer)
+    _safe_addstr(stdscr, h - 2, 0, " " * (w - 1))
+    _safe_addstr(stdscr, h - 2, 0, line1, curses.A_REVERSE)
     _safe_addstr(stdscr, h - 1, 0, " " * (w - 1))
-    _safe_addstr(
-        stdscr,
-        h - 1,
-        0,
-        footer + (f"   [{status}]" if status else ""),
-        curses.A_REVERSE,
-    )
+    _safe_addstr(stdscr, h - 1, 0, line2, curses.A_REVERSE)
     stdscr.refresh()
 
 
@@ -593,7 +679,7 @@ def _filter_devices(
 
 def _list_height(stdscr) -> int:
     h, _w = stdscr.getmaxyx()
-    return max(1, h - 9)
+    return max(1, h - 10)
 
 
 def _input_search(stdscr, prompt: str) -> str:
@@ -664,10 +750,28 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
 
         if key == _KEY_F10 or key == _KEY_F10_ALT:
             raise TotalExit()                       # F10: total exit ALL stages -> final JSON
-        if key == _KEY_F9:
-            action = "quit"; cancelled = False; break   # F9: finalize -> next UX stage
+        if key == _KEY_F8:
+            action = "next"; cancelled = False; break   # F8: next stage
+        if key == _KEY_F7:
+            continue                                    # F7: no previous page here
         if key == 27:
-            raise SystemExit(1)   # ESC quit straight to exit(1); no JSON output
+            raise SystemExit(0)   # ESC quit straight to exit(0); no JSON output
+        if key == _KEY_DEL:
+            # DEL deletes the row at the cursor: clear the in-progress row;
+            # if it is already empty, remove the last committed row.
+            if zone_text or device_sel:
+                zone_text = ""
+                device_sel = ""
+                mode = MODE_ZONE
+            elif state.lines:
+                state.delete_last_line()
+            else:
+                mode = MODE_ZONE
+            search = ""
+            top = 0
+            device_index = 0
+            col = 0
+            continue
 
         editing_zone = col == 2 and mode == MODE_ZONE
 
@@ -680,6 +784,12 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             continue
         if key == ord("\t"):
             col = (col + 1) % 3
+            continue
+        if key == _KEY_BTAB:
+            col = (col - 1) % 3
+            continue
+        if key in (_KEY_F3, _KEY_F4, _KEY_F5, _KEY_F6):
+            # no topology/subtopology areas in the first stage
             continue
         if not editing_zone:
             if key == ord("h"):
@@ -718,8 +828,6 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
             if key in (curses.KEY_BACKSPACE, 127, 8):
                 zone_text = zone_text[:-1]
                 continue
-            if key == curses.KEY_DC:
-                continue
             if 32 <= key <= 126:
                 c = chr(key)
                 if c.isspace():
@@ -732,9 +840,11 @@ def run_tui(stdscr, *, title, state, footer, no_color=False):
         if key in (curses.KEY_ENTER, 10, 13):
             if col == 0:
                 mode = MODE_ZONE
+                col = 2
                 continue
             if col == 1:
                 mode = MODE_DEVICE
+                col = 2
                 continue
             # column 3
             if mode == MODE_ZONE:
@@ -860,9 +970,14 @@ def first_stage(
     interfaces_override: Sequence[str] | None = None,
     timeout: float = 5.0,
     no_color: bool = False,
+    first_stage_result: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Prepare (discovery + elimination list) then run first-stage; return JSON."""
-    state = prepare(override=interfaces_override, timeout=timeout)
+    state = prepare(
+        override=interfaces_override,
+        timeout=timeout,
+        first_stage_result=first_stage_result,
+    )
     result = curses.wrapper(
         run_tui, title=title, state=state, footer=footer, no_color=no_color
     )

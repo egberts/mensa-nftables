@@ -106,10 +106,6 @@ def lower_refs(dev: Any) -> list[tuple[str, int | None]]:
         + _refs(_get(dev, "lower"))
         + _refs(_get(dev, "slaves"))
     )
-    # `bridge fdb list` inverted upper->{lower}; `dev` as upper
-    nm = name_of(dev)
-    for ln in _fdb_upper_to_lower().get(nm, ()):  # `dev` is upper
-        refs.append((ln, None))
     seen = set()
     out = []
     for r in refs:
@@ -209,6 +205,13 @@ def stackable_with(candidate: Any, topology_device: Any | None) -> bool:
         tname = name_of(topology_device)
         tidx = ifindex_of(topology_device)
         return any(_same(u_name, u_idx, tname, tidx) for u_name, u_idx in uppers)
+    # actual lower/port list wins: if the topology device exposes its ports,
+    # only those devices may be offered (e.g. `eth0` must be a port of `br0`).
+    lowers = lower_refs(topology_device)
+    if lowers:
+        cname = name_of(candidate)
+        cidx = ifindex_of(candidate)
+        return any(_same(cname, cidx, l_name, l_idx) for l_name, l_idx in lowers)
     # same foreign SW component when both known
     if not _same_foreign(candidate, topology_device):
         return False

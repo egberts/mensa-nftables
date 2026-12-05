@@ -25,9 +25,13 @@ class TestLayout(unittest.TestCase):
 
     def test_header_footer(self):
         self.assertIn("Mensa Nftables", fs.HEADER_TITLE)
-        self.assertIn("F10", fs.FOOTER)
-        self.assertIn("Quit", fs.FOOTER)
-        self.assertIn("menuconfig", fs.FOOTER.lower())
+        self.assertIn("F8", fs.FOOTER)          # next stage
+        self.assertIn("F10", fs.FOOTER)         # save-exit
+        self.assertNotIn("F9", fs.FOOTER)
+        self.assertEqual(len(fs.FOOTER.splitlines()), 2)  # TWO-line status bar
+        line1, line2 = fs.footer_lines(fs.FOOTER)
+        self.assertIn("Del", line1)
+        self.assertIn("F8", line2)
 
     def test_zone_max_len_14(self):
         self.assertEqual(fs.ZONE_MAX_LEN, 14)
@@ -85,6 +89,33 @@ class TestPreparationElimination(unittest.TestCase):
         # nth line pulldown shows non-eliminated remaining
         st.eliminate("eth0")
         self.assertEqual(st.next_remaining_for_line(), ["br0"])
+
+    def test_restore_prior_result(self):
+        st = fs.prepare(override=["eth0", "eth1"])
+        st.lines.append(fs.TopologyLine(mode="device", name="eth1", device="eth1"))
+        st.eliminate("eth1")
+        prior = {
+            "discovered": st.discovered,
+            "remaining": st.remaining,
+            "eliminated": st.eliminated,
+            "first_stage_topology": [ln.to_dict() for ln in st.lines],
+        }
+        restored = fs.prepare(
+            override=["eth0", "eth1"], first_stage_result=prior
+        )
+        self.assertEqual(restored.remaining, ["eth0"])
+        self.assertEqual(restored.eliminated, ["eth1"])
+        self.assertEqual([ln.name for ln in restored.lines], ["eth1"])
+
+    def test_delete_last_line_restores_device(self):
+        st = fs.prepare(override=["eth0", "eth1"])
+        st.lines.append(fs.TopologyLine(mode="device", name="eth1", device="eth1"))
+        st.eliminate("eth1")
+        removed = st.delete_last_line()
+        self.assertEqual(removed.name, "eth1")
+        self.assertEqual(st.remaining, ["eth0", "eth1"])
+        self.assertEqual(st.eliminated, [])
+        self.assertIsNone(st.delete_last_line())
 
     def test_eliminate_idempotent(self):
         st = fs.prepare(override=["eth0", "eth1"])

@@ -478,7 +478,7 @@ def describe_priority(
 # "any" is used only for family-varying entries explicitly identified
 # as such in PRIORITY.md.
 
-FOREIGN_PRIORITY_REFERENCES = (
+_FOREIGN_PRIORITY_TUPLES = (
     # Netfilter
     ("bridge", "filter", "prerouting", -300),
 
@@ -567,7 +567,7 @@ def get_foreign_priorities(family: str,
     return tuple(sorted({
         priority
         for ref_family, ref_type, ref_hook, priority
-        in FOREIGN_PRIORITY_REFERENCES
+        in _FOREIGN_PRIORITY_TUPLES
         if (
             ref_family == family
             and ref_type == chain_type
@@ -682,6 +682,32 @@ def get_priority_name(family: str,
     sign = "+" if offset > 0 else "-"
     return f"{name} {sign} {abs(offset)}"
 
+
+def build_linux_priority_names() -> tuple[tuple[str, int, str], ...]:
+    """Recreate the family-wide priority table from STANDARD_PRIORITY_NAMES.
+
+    Keeps a single source of truth and removes duplicate
+    (family, priority, name) anchors while preserving their order.
+    """
+    return tuple(dict.fromkeys(
+        (family, priority, name)
+        for (family, chain_type, hook, priority, name)
+        in STANDARD_PRIORITY_NAMES
+    ))
+
+
+LINUX_PRIORITY_NAMES = build_linux_priority_names()
+
+
+def get_linux_priority_anchors(family: str) -> tuple[tuple[int, str], ...]:
+    """Return sorted (anchor, name) pairs for a family."""
+    return tuple(sorted(
+        (anchor, name)
+        for ref_family, anchor, name in LINUX_PRIORITY_NAMES
+        if ref_family == family
+    ))
+
+
 def format_priority_reference(
     family: str,
     priority: int,
@@ -697,11 +723,7 @@ def format_priority_reference(
     ):
         raise ValueError("max_outside_offset must be a non-negative integer")
 
-    anchors = sorted(
-        (anchor, name)
-        for ref_family, anchor, name in LINUX_PRIORITY_NAMES
-        if ref_family == family
-    )
+    anchors = get_linux_priority_anchors(family)
 
     if not anchors:
         return str(priority)
@@ -751,7 +773,7 @@ def main():
 
     print("Pretty('ip6',300): %s" % format_priority_reference('ip6',300,10))
 
-    print("Foreign('bridge','filter',input',300): %s" % str(get_foreign_priority_references('bridge','filter','input',300)))
+    print("Foreign('bridge','filter','output',201): %s" % str(get_foreign_priority_references('bridge','filter','output',101)))
 
     print("str(ip,100): %s\n" % format_priority_reference( 'ip', 100 ))
 
