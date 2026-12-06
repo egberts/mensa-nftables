@@ -255,6 +255,25 @@ class TestAssignments(unittest.TestCase):
         self.assertIsNone(sub.assignments[0].kind)
         self.assertIsNone(sub.assignments[0].name)
 
+    def test_delete_restores_device_even_if_radio_toggled_off(self):
+        sub = ts.Subtopology(
+            name="s", parent_topology="t", col2="s",
+            assignments=[
+                ts.Assignment(kind=None, name="eth0", device="eth0"),
+                ts.Assignment(),
+            ],
+        )
+        st = ts.ThirdStageState(
+            discovered=["eth0"],
+            remaining=[],
+            eliminated=["eth0"],
+            iface_map={"eth0": _iface.InterfaceTopology(name="eth0")},
+            topologies=[ts.Topology(name="t", col1="t", subtopologies=[sub])],
+        )
+        st.delete_current_assignment()
+        self.assertIn("eth0", st.remaining)
+        self.assertNotIn("eth0", st.eliminated)
+
     def test_unassigned_subtopology_in_output(self):
         sub = ts.Subtopology(
             name="s", parent_topology="t", col2="s", assignments=[ts.Assignment()]
@@ -344,6 +363,34 @@ class TestSubtopologyDeviceEligibility(unittest.TestCase):
             upper_devices=tuple(_iface.DeviceRef(n) for n in uppers),
         )
 
+    def test_related_interfaces_added_when_missing_from_remaining(self):
+        inv = {
+            "virbr0": self._topo("virbr0", "bridge", lowers=("vnet6",)),
+            "vnet6": self._topo("vnet6", "ether", uppers=("virbr0",)),
+            "eth0": self._topo("eth0", "ether"),
+        }
+        sub = ts.Subtopology(
+            name="virbr0",
+            parent_topology="t",
+            col2="virbr0",
+            source={
+                "_stage2_assignment": {
+                    "kind": "device",
+                    "name": "virbr0",
+                    "device": "virbr0",
+                }
+            },
+            assignments=[ts.Assignment()],
+        )
+        st = ts.ThirdStageState(
+            discovered=list(inv),
+            remaining=["eth0"],  # vnet6 missing from the remaining list
+            iface_map=inv,
+            topologies=[ts.Topology(name="t", col1="t", subtopologies=[sub])],
+        )
+        items = ts.device_pulldown_items(st, "")
+        self.assertIn("vnet6", items)
+
     def test_vnet_only_under_its_virbr(self):
         inv = {
             "virbr0": self._topo("virbr0", "bridge", lowers=("vnet6",)),
@@ -413,6 +460,25 @@ class TestDirectedGraphCleanup(unittest.TestCase):
         for edge in graph["edges"]:
             self.assertIn(edge["from"], ids)
             self.assertIn(edge["to"], ids)
+
+    def test_device_refs_produce_stacking_edges(self):
+        st = ts.ThirdStageState(
+            iface_map={
+                "eth0": _iface.InterfaceTopology(
+                    name="eth0", upper_devices=(_iface.DeviceRef("br0"),)
+                ),
+                "br0": _iface.InterfaceTopology(
+                    name="br0", lower_devices=(_iface.DeviceRef("eth0"),)
+                ),
+            }
+        )
+        graph = ts._build_directed_graph(st, [], [], [])
+        stacking = {
+            (e["from"], e["to"])
+            for e in graph["edges"]
+            if e["type"] == "lower->upper"
+        }
+        self.assertIn(("interface:eth0", "interface:br0"), stacking)
 
 
 class TestEligibility(unittest.TestCase):

@@ -244,8 +244,12 @@ class SecondStageState:
             cur.assignments.append(Assignment())
         at = min(self.current_assignment, len(cur.assignments) - 1)
         row = cur.assignments[at]
-        if row.kind == MODE_DEVICE and (row.device or row.name):
-            self.restore(row.device or row.name)
+        # restore any prior Device value, even if the radio was toggled off
+        device_name = row.device or (
+            row.name if row.kind == MODE_DEVICE else None
+        )
+        if device_name:
+            self.restore(device_name)
         if len(cur.assignments) > 1:
             cur.assignments.pop(at)
             self.current_assignment = min(at, len(cur.assignments) - 1)
@@ -405,14 +409,20 @@ def device_pulldown_items(state: SecondStageState, search: str) -> list[str]:
     `virbr0`/`virbr1`/`virbr2`. unstackable topology -> empty; radio still
     toggles. `upper`/`lower`/`stackable` from `src/discovery.py`.
     """
-    remaining = _filter_devices(
-        state.next_remaining_for_line(), search, state.iface_map
-    )
     cur = state.cur_group()
     cur_dev = cur.name if (cur and cur.topology_kind == MODE_DEVICE) else None
     topo_device = state.iface_map.get(cur_dev) if cur_dev else None
     if cur_dev and topo_device is not None and not _identify.is_stackable(topo_device):
         return []  # empty pulldown; radio still toggles
+    remaining = _filter_devices(
+        _identify.remaining_with_related(
+            state.next_remaining_for_line(),
+            topo_device,
+            eliminated=state.eliminated,
+        ),
+        search,
+        state.iface_map,
+    )
     items = _identify.eligible_devices(
         remaining, topo_device, eliminated=state.eliminated, iface_map=state.iface_map
     )

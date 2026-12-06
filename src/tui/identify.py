@@ -263,6 +263,39 @@ def _is_docker_bridge(dev: Any) -> bool:
     return True
 
 
+def related_interfaces(topology_device: Any | None) -> list[str]:
+    """Lower/upper interfaces related to a topology device (deduped)."""
+    if topology_device is None:
+        return []
+    out: list[str] = []
+    for name, _idx in lower_refs(topology_device) + upper_refs(topology_device):
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
+def remaining_with_related(
+    remaining: Iterable[Any],
+    topology_device: Any | None,
+    *,
+    eliminated: Iterable[str] = (),
+) -> list[str]:
+    """`remaining` plus related non-eliminated interfaces (order preserved)."""
+    elim = {e for e in eliminated}
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in remaining:
+        nm = _name(item)
+        if nm and nm not in seen:
+            seen.add(nm)
+            out.append(nm)
+    for nm in related_interfaces(topology_device):
+        if nm not in seen and nm not in elim:
+            seen.add(nm)
+            out.append(nm)
+    return out
+
+
 def eligible_devices(
     remaining: Iterable[Any],
     topology_device: Any | None,

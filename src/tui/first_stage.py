@@ -301,8 +301,11 @@ class FirstStageState:
         if not self.lines:
             return None
         removed = self.lines.pop()
-        if removed.mode == MODE_DEVICE and removed.name:
-            self.restore(removed.name)
+        device_name = removed.device or (
+            removed.name if removed.mode == MODE_DEVICE else None
+        )
+        if device_name:
+            self.restore(device_name)
         return removed
 
 

@@ -258,8 +258,12 @@ class ThirdStageState:
             sub.assignments.append(Assignment())
         at = min(self.current_assignment, len(sub.assignments) - 1)
         row = sub.assignments[at]
-        if row.kind == MODE_DEVICE and (row.device or row.name):
-            self.restore(row.device or row.name)
+        # restore any prior Device value, even if the radio was toggled off
+        device_name = row.device or (
+            row.name if row.kind == MODE_DEVICE else None
+        )
+        if device_name:
+            self.restore(device_name)
         if len(sub.assignments) > 1:
             sub.assignments.pop(at)
             self.current_assignment = min(at, len(sub.assignments) - 1)
@@ -651,9 +655,6 @@ def _subtopology_device(sub: Subtopology | None) -> str | None:
 
 def device_pulldown_items(state: ThirdStageState, search: str) -> list[str]:
     """eligible non-eliminated + strict packet-traversal + compatibility."""
-    remaining = _filter_devices(
-        state.next_remaining_for_line(), search, state.iface_map
-    )
     sub = state.cur_subtopology()
     # device of the subtopology (or parent topology) for compatibility
     cur_topo = state.cur_topology()
@@ -663,6 +664,15 @@ def device_pulldown_items(state: ThirdStageState, search: str) -> list[str]:
     topo_device = state.iface_map.get(cur_dev) if cur_dev else None
     if cur_dev and topo_device is not None and not _identify.is_stackable(topo_device):
         return []
+    remaining = _filter_devices(
+        _identify.remaining_with_related(
+            state.next_remaining_for_line(),
+            topo_device,
+            eliminated=state.eliminated,
+        ),
+        search,
+        state.iface_map,
+    )
     items = _identify.eligible_devices(
         remaining, topo_device, eliminated=state.eliminated, iface_map=state.iface_map
     )
@@ -1317,9 +1327,9 @@ def _build_directed_graph(state, topologies, subtopologies, assignments):
     # interface stacking (lower<->upper) from src/discovery.py
     for name, topo in state.iface_map.items():
         add_node("interface", name, interface_kind=topo.kind, stackable=topo.stackable, topology=topo.topology, traversal=topo.traversal)
-        for (un, _ui) in getattr(topo, "upper_devices", ()) or ():
+        for un, _ui in _identify._refs(getattr(topo, "upper_devices", ())):
             edges.append({"from": nid("interface", name), "to": nid("interface", un), "type": "lower->upper"})
-        for (ln, _li) in getattr(topo, "lower_devices", ()) or ():
+        for ln, _li in _identify._refs(getattr(topo, "lower_devices", ())):
             edges.append({"from": nid("interface", ln), "to": nid("interface", name), "type": "lower->upper"})
     # de-dup nodes by id; drop blank rows
     seen = set(); uniq_nodes = []

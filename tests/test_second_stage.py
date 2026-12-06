@@ -148,6 +148,22 @@ class TestAssignments(unittest.TestCase):
         self.assertIsNone(g.assignments[0].kind)
         self.assertIsNone(g.assignments[0].name)
 
+    def test_delete_restores_device_even_if_radio_toggled_off(self):
+        st = ss.prepare(None, interfaces_override=["eth0", "eth1"])
+        g = ss.TopologyGroup(
+            topology_kind="device", name="eth0", col1="eth0",
+            assignments=[
+                ss.Assignment(kind=None, name="eth0", device="eth0"),
+                ss.Assignment(),
+            ],
+        )
+        st.groups = [g]
+        st.current_assignment = 0
+        st.eliminate("eth0")
+        st.delete_current_assignment()
+        self.assertIn("eth0", st.remaining)
+        self.assertNotIn("eth0", st.eliminated)
+
     def test_insert_assignment_row(self):
         g = ss.TopologyGroup(topology_kind="zone", name="z", col1="z", assignments=[ss.Assignment(kind=ss.MODE_ZONE, name="a")])
         new = ss._insert_assignment(g, 0, insert=False)         # ENTER advances, inserts beneath
@@ -181,6 +197,25 @@ class TestStackableFiltering(unittest.TestCase):
         st.groups = [ss.TopologyGroup(topology_kind="device", name="eth0", col1="eth0", assignments=[ss.Assignment()])]
         self.assertEqual(ss.device_pulldown_items(st, ""), [])
         self.assertEqual(ss.MODE_ZONE, "zone"); self.assertEqual(ss.MODE_DEVICE, "device")
+
+    def test_related_port_added_when_missing_from_remaining(self):
+        st = ss.prepare(None, interfaces_override=["eth0", "eth1"])
+        st.iface_map["br0"] = _iface.InterfaceTopology(
+            name="br0", kind="bridge", stackable=True,
+            lower_devices=(_iface.DeviceRef("eth0"),),
+        )
+        st.iface_map["eth0"] = _iface.InterfaceTopology(
+            name="eth0", kind="ether", stackable=True
+        )
+        st.groups = [
+            ss.TopologyGroup(
+                topology_kind="device", name="br0", col1="br0",
+                assignments=[ss.Assignment()],
+            )
+        ]
+        st.remaining = ["eth1"]  # eth0 missing from remaining
+        items = ss.device_pulldown_items(st, "")
+        self.assertIn("eth0", items)
 
     def test_remaining_non_eliminated(self):
         st = ss.prepare(None, interfaces_override=["eth0", "eth1", "br0"])
