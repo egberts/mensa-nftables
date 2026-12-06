@@ -14,38 +14,186 @@ class Capabilities:
     supports_master: Optional[bool]
 
 
-# Policy-based capability registry.
-# None means unknown / not explicitly classified.
+# rtnetlink IFLA_INFO_KIND capability registry.
 CAPABILITIES = {
+    # Physical Ethernet and related
+    "ether":       Capabilities(False, False, True, True),
+    "eether":      Capabilities(False, False, None, None),
+    "infiniband":  Capabilities(False, False, None, None),
+    "fddi":        Capabilities(False, False, None, None),
+    "ieee1394":    Capabilities(False, False, None, None),
+    "arcnet":      Capabilities(False, False, None, None),
+    "hippi":       Capabilities(False, False, None, None),
+
+    # Layer 2 stacking
     # Devices that require an underlying netdevice
-    "vlan":    Capabilities(True, True, True, True),
-    "macvlan": Capabilities(True, True, True, True),
-    "ipvlan":  Capabilities(True, True, True, True),
-    "macsec":  Capabilities(True, True, True, True),
+    "vlan":        Capabilities(True, True, True, True),
+    "macvlan":     Capabilities(True, True, True, True),
+    "macvtap":     Capabilities(True, True, True, True),
+    "ipvlan":      Capabilities(True, True, True, True),
 
-    # Devices with optional underlying devices
-    "vxlan":   Capabilities(False, True, True, True),
-    "geneve":  Capabilities(False, True, True, True),
-    "gre":     Capabilities(False, True, True, True),
-    "gretap":  Capabilities(False, True, True, True),
-    "ipip":    Capabilities(False, True, True, True),
-    "sit":     Capabilities(False, True, True, True),
-    "erspan":  Capabilities(False, True, True, True),
-
+    # Virtual Ethernet
     # Independent interfaces
-    "tun":     Capabilities(False, False, False, False),
-    "tap":     Capabilities(False, False, True, True),
-    "veth":    Capabilities(False, False, True, True),
-    "dummy":   Capabilities(False, False, True, True),
+    "veth":        Capabilities(False, False, True, True),
+    "dummy":       Capabilities(False, False, True, True),
 
     # Master devices
-    "bridge":  Capabilities(False, False, False, False),
-    "bond":    Capabilities(False, False, True, True),
-    "team":    Capabilities(False, False, False, False),
+    "bridge":      Capabilities(False, False, False, False),
+    "bond":        Capabilities(False, False, True, True),
+    "team":        Capabilities(False, False, True, True),
 
-    # Physical interfaces
-    "ether":   Capabilities(False, False, True, True),
-    "loopback": Capabilities(False, False, False, False),
+    # Ethernet tunnels
+    # Devices with optional underlying devices
+    "vxlan":       Capabilities(False, True, True, True),
+    "geneve":      Capabilities(False, True, True, True),
+    "gretap":      Capabilities(False, True, True, True),
+    "ip6gretap":   Capabilities(False, True, True, True),
+    "erspan":      Capabilities(False, True, True, True),
+
+    # IP tunnels
+    "tunnel":      Capabilities(False, True, False, True),
+    "tunnel6":     Capabilities(False, True, False, True),
+    "sit":         Capabilities(False, True, False, True),
+    "gre":         Capabilities(False, True, False, True),
+    "ipgre":       Capabilities(False, True, False, True),
+    "ip6gre":      Capabilities(False, True, False, True),
+    "ipip":        Capabilities(False, True, False, True),
+    "ip6tnl":      Capabilities(False, True, False, True),
+    "vti":         Capabilities(False, True, False, True),
+    "vti6":        Capabilities(False, True, False, True),
+
+    # Other tunnels / VPN
+    "wireguard":   Capabilities(False, False, False, True),
+    "gtp":         Capabilities(False, True, True, True),
+
+    # Userspace / point-to-point
+    "tun":         Capabilities(False, False, False, False),
+    "tap":         Capabilities(False, False, True, True),  # independent interface
+    "ppp":         Capabilities(False, False, False, False),
+    "slip":        Capabilities(False, False, False, False),
+    "cslip":       Capabilities(False, False, False, False),
+    "slip6":       Capabilities(False, False, False, False),
+    "cslip6":      Capabilities(False, False, False, False),
+
+    # Serial / WAN
+    "hdlc":        Capabilities(False, False, None, None),
+    "rawhdlc":     Capabilities(False, False, None, None),
+    "cisco":       Capabilities(False, False, None, None),
+    "lapb":        Capabilities(False, False, None, None),
+    "ddcmp":       Capabilities(False, False, None, None),
+    "frad":        Capabilities(False, False, None, None),
+    "dlci":        Capabilities(False, False, None, None),
+    "atm":         Capabilities(False, False, None, None),
+    "x25":         Capabilities(False, False, None, None),
+    "hwx25":       Capabilities(False, False, None, None),
+    "rose":        Capabilities(False, False, None, None),
+
+    # Wireless / radio / specialized
+    "ieee802":     Capabilities(False, False, None, None),
+    "ieee802_tr":  Capabilities(False, False, None, None),
+    "ieee80211":   Capabilities(False, False, None, None),
+    "ieee80211_prism": Capabilities(False, False, None, None),
+    "ieee80211_radiotap": Capabilities(False, False, None, None),
+    "ieee802154":  Capabilities(False, False, None, None),
+    "ieee802154_monitor": Capabilities(False, False, None, None),
+    "ieee802154_phy": Capabilities(False, False, None, None),
+    "6lowpan":     Capabilities(False, False, None, None),
+    "can":         Capabilities(False, False, False, False),
+    "irda":        Capabilities(False, False, None, None),
+    "phonet":      Capabilities(False, False, None, None),
+    "caif":        Capabilities(False, False, None, None),
+    "econet":      Capabilities(False, False, None, None),
+    "ash":         Capabilities(False, False, None, None),
+
+    # Other legacy / specialized
+    "ax25":        Capabilities(False, False, None, None),
+    "pronet":      Capabilities(False, False, None, None),
+    "chaos":       Capabilities(False, False, None, None),
+    "appletlk":    Capabilities(False, False, None, None),
+    "localtlk":    Capabilities(False, False, None, None),
+    "ipddp":       Capabilities(False, False, None, None),
+    "metricom":    Capabilities(False, False, None, None),
+    "eui64":       Capabilities(False, False, None, None),
+    "adapt":       Capabilities(False, False, None, None),
+    "skip":        Capabilities(False, False, None, None),
+    "bif":         Capabilities(False, False, None, None),
+    "fcpp":        Capabilities(False, False, None, None),
+    "fcal":        Capabilities(False, False, None, None),
+    "fcfabric":    Capabilities(False, False, None, None),
+    "pimreg":      Capabilities(False, False, False, False),
+    "netlink":     Capabilities(False, False, False, False),
+    "vsockmon":    Capabilities(False, False, False, False),
+
+    # Built-in
+    "loopback":    Capabilities(False, False, False, False),
+    "void":        Capabilities(False, False, None, None),
+    "rsrvd":       Capabilities(False, False, None, None),
+}
+
+ARPHRD_TYPES = {
+    0: "void",
+    1: "ether",
+    2: "eether",
+    3: "ax25",
+    4: "pronet",
+    5: "chaos",
+    6: "ieee802",
+    7: "arcnet",
+    8: "appletlk",
+    15: "dlci",
+    19: "atm",
+    23: "metricom",
+    24: "ieee1394",
+    27: "eui64",
+    32: "infiniband",
+    256: "slip",
+    257: "cslip",
+    258: "slip6",
+    259: "cslip6",
+    260: "rsrvd",
+    264: "adapt",
+    272: "rose",
+    273: "x25",
+    274: "hwx25",
+    275: "ppp",
+    276: "cisco",
+    280: "lapb",
+    281: "ddcmp",
+    282: "rawhdlc",
+    283: "tunnel",
+    284: "tunnel6",
+    285: "frad",
+    286: "skip",
+    287: "loopback",
+    288: "localtlk",
+    289: "fddi",
+    290: "bif",
+    291: "sit",
+    292: "ipddp",
+    293: "ipgre",
+    294: "pimreg",
+    295: "hippi",
+    296: "ash",
+    297: "econet",
+    298: "irda",
+    299: "fcpp",
+    300: "fcal",
+    301: "hippiarp",
+    302: "fcfabric",
+    303: "ieee802_tr",
+    304: "ieee80211",
+    305: "ieee80211_prism",
+    306: "ieee80211_radiotap",
+    307: "ieee802154",
+    308: "ieee802154_monitor",
+    309: "phonet",
+    310: "ieee802154_phy",
+    311: "caif",
+    312: "ip6gre",
+    313: "netlink",
+    314: "6lowpan",
+    315: "vsockmon",
+    772: "loopback",
 }
 
 
@@ -58,6 +206,21 @@ class NetDevice:
             self.kind,
             Capabilities(None, None, None, None)
         )
+
+
+    def get_capabilities(kind, arphrd=None):
+        if kind:
+            result = CAPABILITIES.get(kind.lower())
+            if result is not None:
+                return result
+
+        if arphrd is not None:
+            arphrd_name = ARPHRD_TYPES.get(arphrd)
+            if arphrd_name:
+                return CAPABILITIES.get(arphrd_name)
+
+        return Capabilities(None, None, None, None)
+
 
     def _get_info(self):
         """Retrieve interface information using rtnetlink via iproute2."""

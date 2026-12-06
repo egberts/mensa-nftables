@@ -118,6 +118,8 @@ def lower_refs(dev: Any) -> list[tuple[str, int | None]]:
 def _get(dev: Any, key: str) -> Any:
     if isinstance(dev, Mapping):
         return dev.get(key)
+    if isinstance(dev, str):
+        return None
     return getattr(dev, key, None)
 
 
