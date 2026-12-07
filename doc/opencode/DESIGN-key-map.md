@@ -36,4 +36,4 @@ While you type a zone label, `h j k l` are just letters. They don't move you. **
 - (**F10** exits with JSON and direct-graph. )
 
 
-See doc/DESIGN-UX-layout.md for placements of keys in the status bar.
+See doc/opencode/DESIGN-UX-layout.md for placements of keys in the status bar.

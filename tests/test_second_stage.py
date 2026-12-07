@@ -217,6 +217,61 @@ class TestStackableFiltering(unittest.TestCase):
         items = ss.device_pulldown_items(st, "")
         self.assertIn("eth0", items)
 
+    def test_empty_bridge_offers_stacked_same_foreign_vnet(self):
+        def topo(name, kind, lowers=(), uppers=()):
+            return _iface.InterfaceTopology(
+                name=name,
+                kind=kind,
+                stackable=True,
+                lower_devices=tuple(_iface.DeviceRef(n) for n in lowers),
+                upper_devices=tuple(_iface.DeviceRef(n) for n in uppers),
+            )
+
+        st = ss.prepare(None, interfaces_override=[])
+        st.iface_map = {
+            "virbr0": topo("virbr0", "bridge", lowers=("vnet9",)),
+            "virbr1": topo("virbr1", "bridge"),  # no ports yet
+            "vnet9": topo("vnet9", "tap", uppers=("virbr0",)),
+        }
+        st.remaining = ["vnet9"]
+        st.eliminated = ["virbr1"]
+        st.groups = [
+            ss.TopologyGroup(
+                topology_kind="device", name="virbr1", col1="virbr1",
+                assignments=[ss.Assignment()],
+            )
+        ]
+        self.assertIn("vnet9", ss.device_pulldown_items(st, ""))
+
+    def test_non_empty_bridge_keeps_other_bridge_vnets_out(self):
+        def topo(name, kind, lowers=(), uppers=()):
+            return _iface.InterfaceTopology(
+                name=name,
+                kind=kind,
+                stackable=True,
+                lower_devices=tuple(_iface.DeviceRef(n) for n in lowers),
+                upper_devices=tuple(_iface.DeviceRef(n) for n in uppers),
+            )
+
+        st = ss.prepare(None, interfaces_override=[])
+        st.iface_map = {
+            "virbr0": topo("virbr0", "bridge", lowers=("vnet9",)),
+            "virbr1": topo("virbr1", "bridge", lowers=("vnet7",)),
+            "vnet9": topo("vnet9", "tap", uppers=("virbr0",)),
+            "vnet7": topo("vnet7", "tap", uppers=("virbr1",)),
+        }
+        st.remaining = ["vnet9", "vnet7"]
+        st.eliminated = ["virbr1"]
+        st.groups = [
+            ss.TopologyGroup(
+                topology_kind="device", name="virbr1", col1="virbr1",
+                assignments=[ss.Assignment()],
+            )
+        ]
+        items = ss.device_pulldown_items(st, "")
+        self.assertIn("vnet7", items)
+        self.assertNotIn("vnet9", items)
+
     def test_remaining_non_eliminated(self):
         st = ss.prepare(None, interfaces_override=["eth0", "eth1", "br0"])
         st.eliminate("eth1")

@@ -177,6 +177,10 @@ def stackable_with(candidate: Any, topology_device: Any | None) -> bool:
       `vnet7` (upper=virbr1) appears only under `virbr1`; `virbr1` is NOT
       stackable-with `virbr0`/`virbr2`. Which `vnetN` maps to which `virbrN`
       is read from actual kernel `lower_*`/`upper_*`, not name conventions.
+    - **empty topology device**: when the topology device has no known ports,
+      non-eliminated candidates may still be offered (same foreign/kind
+      checks below), even if they are currently stacked elsewhere. This lets
+      an as-yet-empty bridge accept an available `vnetN`.
     - **not stackable with same `kind`** (a bridge isn't stacked on a bridge):
       `virbr1` not with `virbr0`/`virbr2`; `docker0` not with `br-*`.
     - **same foreign SW component** when both known (`docker`->`docker`,
@@ -200,16 +204,22 @@ def stackable_with(candidate: Any, topology_device: Any | None) -> bool:
     tk = str(
         _get(topology_device, "kind") or _get(topology_device, "link_type") or ""
     ).lower()
+    # actual lower/port list is authoritative when the topology device has
+    # one (e.g. `eth0` must be a port of `br0`).
+    lowers = lower_refs(topology_device)
     # `br-*`/`docker0`/`virbr*`... same-kind exclusion applies to containers/bridges
     # already-grouped under another upper -> only its actual upper
     uppers = upper_refs(candidate)
     if uppers:
         tname = name_of(topology_device)
         tidx = ifindex_of(topology_device)
-        return any(_same(u_name, u_idx, tname, tidx) for u_name, u_idx in uppers)
-    # actual lower/port list wins: if the topology device exposes its ports,
-    # only those devices may be offered (e.g. `eth0` must be a port of `br0`).
-    lowers = lower_refs(topology_device)
+        if any(_same(u_name, u_idx, tname, tidx) for u_name, u_idx in uppers):
+            return True
+        # A stacked candidate normally belongs only to its current upper.
+        # Keep an empty topology device (no known ports) usable, so an
+        # available same-foreign `vnetN` is not hidden from a new bridge.
+        if lowers:
+            return False
     if lowers:
         cname = name_of(candidate)
         cidx = ifindex_of(candidate)

@@ -1,5 +1,11 @@
 # Master document list
 
+OpenCode cannot modify any files within the `doc/human` directory, BUT
+OpenCode can modify only under `doc/opencode` subdirectory.
+
+- `doc/DESIGN-terminology.md` - Terminology, definitions
+- `doc/DESIGN-axioms.md` - Axioms of mensa-nftables
+
 ## Core / discovery
 - `doc/DESIGN-master.md`
 - `doc/DESIGN-main.md`
