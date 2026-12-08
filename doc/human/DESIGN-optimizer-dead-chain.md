@@ -14,7 +14,7 @@ Traverse to each of the leaf-node of the direct-graph:
 
 At each leaf-node, and identify if this is a dead chain using the following criteria:
 
-- has zero ruleset
+- has zero rules
 
 or
 

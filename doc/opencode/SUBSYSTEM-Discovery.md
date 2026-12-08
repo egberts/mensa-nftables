@@ -15,7 +15,7 @@ Find facts about the computer. **Read-only.** `src/discovery.py`. Nothing change
 **Not modifying foreign nftables.** (ownership: mensa owns only its own tables.)
 
 ## Interface details
-`ifindex`, type, status, master, `upper`/`lower`/`stackable`, `topology`,`traversal`, `bridge fdb list`, etc. `doc/DESIGN-interfaces.md`. 
+`ifindex`, type, status, master, `upper`/`lower`/`stackable`, `topology`,`traversal`, `bridge fdb list`, etc. `doc/opencode/DESIGN-interfaces.md`. 
 
 ## API
 `discover`, `discover_interfaces`, `discover_addresses`, `discover_routes`, `discover_bridges`, `discover_virtualization`, `discover_existing_nftables`. 

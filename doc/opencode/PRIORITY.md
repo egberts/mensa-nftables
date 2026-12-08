@@ -1,6 +1,6 @@
 # PRIORITY
 
-Priority reference for nftables base chains. `doc/DESIGN-prioritization.md` is for **compiler-stage processing** (how mensa uses this); this file is the **reference data + validator**.
+Priority reference for nftables base chains. `doc/human/DESIGN-prioritization.md` is for **compiler-stage processing** (how mensa uses this); this file is the **reference data + validator**.
 
 Implementation: `src/tui/priority-validator.py`. 
 
@@ -21,7 +21,7 @@ nftables ordering: `<family>, <chain-type>, <hook>, <priority_name>, <pre|post>,
 1. **INVALID** — invalid base chain or non-int priority.
 2. **VALID** — valid base chain + integer.
 3. **RECOGNIZED** — matches a standard priority keyword (`is_recognized_priority`, `get_standard_priority_keywords`).
-4. **RECOMMENDED** — foreign components commonly use it (`is_recommended_priority`, `get_foreign_priority_references`, `describe_priority`; `doc/COEXISTANCE.md`).
+4. **RECOMMENDED** — foreign components commonly use it (`is_recommended_priority`, `get_foreign_priority_references`, `describe_priority`; `doc/opencode/COEXISTANCE.md`).
 
 ## Standard priority names
 **nftables shortcuts** (`STANDARD_PRIORITY_REFERENCES`, `STANDARD_PRIORITY_NAMES`, `LINUX_PRIORITY_NAMES`, `get_priority_name`). Number is what nft renders as a name. `priority filter ± N`, `dstnat + N`, … (`filter±N`); `name ± offset`. 
@@ -48,7 +48,7 @@ nftables ordering: `<family>, <chain-type>, <hook>, <priority_name>, <pre|post>,
 From `nft list ruleset`. `ExistingNftables.priorities_by_hook`, `occupied_priorities`, `priority_bounds`, `STANDARD_PRIORITY_NAMES`, `KERNEL_PRIORITY_CONSTANTS`, `priority_name_to_number`, `priority_number_to_name`. `masquerade`/SNAT/DNAT. `src/tui/foreign_nftables.py`. 
 
 ## mensa superior + pre/post (compiler)
-**lower priority number than foreign**; `pre`/`post` **offset 5** (`src/tui/priority-validator.py` + `doc/DESIGN-prioritization.md`; mensa = `sysadmin`). `mensa-nftables` never changes foreign nftables; no security-meaning change. 
+**lower priority number than foreign**; `pre`/`post` **offset 5** (`src/tui/priority-validator.py` + `doc/human/DESIGN-prioritization.md`; mensa = `sysadmin`). `mensa-nftables` never changes foreign nftables; no security-meaning change. 
 
 ## Foreign priorities (`FOREIGN_PRIORITY_REFERENCES` / `get_foreign_priorities`)
 Sorted distinct per `<family>-<chain_type>-<hook>`. Known Netfilter + **Docker** + **Libvirt** + other-app `filter` 0 + NAT/route 0. `FOREIGN_PRIORITY_REFERENCES` = `PriorityReference` records; a separate `_FOREIGN_PRIORITY_TUPLES` holds plain 4-tuples for `get_foreign_priorities`. `LINUX_PRIORITY_NAMES` (family,anchor,name) provided. (Fixed `priority-validator.py`.)

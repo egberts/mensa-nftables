@@ -5,18 +5,18 @@ Every stage has:
 - **Body** — main area
 - **Status Bar** — TWO-line at bottom (footer)
 
-Keyboard: `doc/DESIGN-key-map.md`.
+Keyboard: `doc/opencode/DESIGN-key-map.md`.
 
 ## Stage 1 — `Mensa Nftables`
 **3 columns.** Headers: `Zone` · `Device` · `(blank)`. 
 Radio `Zone`/`Device` + a textbox or pull-down in column 3.
 
-## Stage 2 — `Mensa Nftables (2nd-layer Topology)`
-**4 columns.** Headers: `Topology` · `Zone` · `Device` · `(blank)`. 
+## Stage 2 — `Mensa Nftables (level-2)`
+**4 columns.** Headers: `Level-1` · `Zone` · `Device` · `(blank)`. 
 Column 1 shows stage-1. Column 4 is data-entry. Widths 30 / 7 / 7 / rest.
 
-## Stage 3 — `Mensa Nftables (3rd-stage Topology Assignment)`
-**5 columns.** Headers: `Topology` · `Subtopology` · `Zone` · `Device` · `Assignment`. 
+## Stage 3 — `Mensa Nftables (level-3 assignment)`
+**5 columns.** Headers: `Level-1` · `Level-2` · `Zone` · `Device` · `Assignment`. 
 Column 1 = stage-1. Column 2 = stage-2 (4th column). Widths 30 / 30 / 7 / 7 / rest.
 
 ## Radios
@@ -38,18 +38,18 @@ Stage 1:
 
 Stage 2:
 
- [F3] Prev Topology                         [F7] Prev stage   [Del] Delete row
- [F4] Next Topology                         [F8] Next stage   [F10] Save-Exit
+ [F3] Prev level-1                         [F7] Prev stage   [Del] Delete row
+ [F4] Next level-1                         [F8] Next stage   [F10] Save-Exit
 
 Stage 3:
 
- [F3] Prev Topology  [F5] Prev Subtopology  [F7] Prev stage   [Del] Delete row  
- [F4] Next Topology  [F6] Next Subtopology                    [F10] Save-Exit
+ [F3] Prev level-1  [F5] Prev level-2  [F7] Prev stage   [Del] Delete row  
+ [F4] Next level-1  [F6] Next level-2                    [F10] Save-Exit
 
 
 Do not use your own status bar, do not reorder my status bar,  like your following example:
 
- [F3]/[F4] Topology  [Tab] Next cell  [Shift-Tab] Prev. cell  [hjkl] Direction
+ [F3]/[F4] Level-1  [Tab] Next cell  [Shift-Tab] Prev. cell  [hjkl] Direction
  [Del] Delete row    [Space] Radio    [Enter] Save/next       [F9] Next stage  [Esc] Quit  menuconfig   [group 1/3 row 4 remaining=9]
 
 Do not show any of the following in the status bar:

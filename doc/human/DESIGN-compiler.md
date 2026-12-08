@@ -5,7 +5,7 @@ Terminology and definitions are in doc/DESIGN-definitions.md
 
 I would split compilation into two passes.
 
-Pass 1Generate the ruleset
+Pass 1 - Generate the ruleset
 
 - Read the directed graph.
 - Resolve zones and devices.
@@ -14,7 +14,7 @@ Pass 1Generate the ruleset
 - Apply pre/post priorities.
 - Generate nftables configuration files.
 
-Pass 2Read and optimize the ruleset
+Pass 2 - Read and optimize the ruleset
 
 - Read the generated ruleset files.
 - Examine filenames and their ordering.
@@ -26,7 +26,7 @@ Pass 2Read and optimize the ruleset
 Given a direct-graph of zone/device from earlier mensa-nftables UX data entry,
 we expect to perform the following steps:
 
-- receive a direct-graph topology of zone/device from UX stages
+- receive a direct-graph of zone/device from UX stages
 - Table/chain handling
   - Identify foreign software components' nftables base chains.
   - Capture a list of foreign 3-tuple used
@@ -51,7 +51,6 @@ For each base chain found associated with foreign nftables:
 
 System/Linux priority name needs to be identified, most closely associated with each priority number.  Save its corresponding offset priority number associated with identified priority name.
 
-
 Make a list of pre-existing 4-tuples (family, chain_type, hook, priority).
 
 ## Priority Wrapper
@@ -61,11 +60,6 @@ make a set list of identified priorities.
 
 That adds an important dimension to the design. The compiler isn't simply translating the directed graph into nftables rules. It is also optimizing the graph and choosing the most efficient nftables representation.
 
-I would make this a core design principle:
-
-The UX describes intent. The compiler decides how to implement that intent efficiently.
-
-Your three proposed compiler tasks fit together quite well.
 
 ## 1. Ruleset optimization
 
@@ -99,7 +93,7 @@ The goal is to avoid creating separate chains when a simpler rule can do the job
 
 This is particularly interesting.
 
-A zone is useful during topology design because it gives the user a logical way to organize devices and rules.
+A zone is useful during direct-graph design because it gives the user a logical way to organize devices and rules.
 
 However, a zone does not always need to survive into the generated nftables configuration.
 
@@ -121,7 +115,7 @@ I would organize the compiler into four steps:
 
 1. Read directed graph
 
-Read topology, subtopology, assignments, interfaces, and relationships.
+Read direct-graph, levels, node values (device/zone-name), and relationships.
 
 2. Analyze and optimize
 
@@ -143,7 +137,7 @@ Instead, keep two representations:
 
 | Representation | Purpose |
 | --- | --- |
-| Original directed graph | Preserves user intent and topology |
+| Original directed graph | Preserves user's intent and its desired direct-graph |
 | Optimized compiler graph | Represents the simplified nftables implementation |
 
 This gives you several benefits:
@@ -160,9 +154,9 @@ I'd add something like this:
 
 > ### Compiler Optimization
 >
-> The compiler is responsible for converting the user's topology into an efficient nftables configuration.
+> The compiler is responsible for converting the user's direct graph into an efficient nftables configuration.
 >
-> The topology describes the user's intent. It does not dictate the final nftables structure.
+> The direct graph describes the user's intent. It does not dictate the final nftables structure.
 >
 > The compiler analyzes the graph and rulesets to:
 >
@@ -183,7 +177,7 @@ I'd add something like this:
 There is a useful separation emerging here:
 
 - Discovery: What interfaces exist?
-- UX: What topology does the user want?
+- UX: What direct graph does the user want?
 - Directed graph: What relationships did the user define?
 - Compiler: What is the simplest way to implement those relationships?
 - nftables: What rules actually get installed?

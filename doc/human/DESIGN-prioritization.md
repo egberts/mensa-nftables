@@ -5,7 +5,9 @@ mensa-nftables should **win** over other nftables. The way to win: use a **lower
 Implementation: `src/tui/priority-validator.py` (reference data, validation, naming); foreign inventory: `src/tui/foreign_nftables.py`.
 
 ## Base chain
-`<family>, <chain_type>, <hook>, <priority>`.
+`<hook>, <chain_type>, <priority>, <policy>[, <device>]`.
+
+Implied and supplied attribute is `<family>`.
 
 `VALID_BASE_CHAIN_COMBINATIONS` / `is_valid_base_chain`:
 - `ip`, `ip6`: `filter` prerouting/input/forward/output/postrouting; `nat` prerouting/input/output/postrouting; `route` output.

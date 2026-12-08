@@ -2,6 +2,28 @@
 
 **Axiom (COEXISTANCE):** mensa-nftables shall **not modify** foreign SW components' nftables. mensa remains **superior** via **lower priority** of its neighborhood base chains.
 
+Foreign software:
+
+    Owns its rules.
+
+    Controls its rules.
+
+    Can impose additional restrictions.
+
+mensa-nftables:
+
+    Owns its framework.
+
+    Defines its network-policy architecture.
+
+    Understands the topology.
+
+    Tracks observable traffic effects.
+
+    Coordinates its own security policy.
+
+
+
 **Primary goal:** **no overlapping table names** + **auto-generate new table/chain names** for mensa-nftables.
 
 Implementation: `src/tui/foreign_nftables.py`, `src/tui/netfilter_ownership.py`, `src/discovery.py`. Read-only.
